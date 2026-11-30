@@ -23,11 +23,8 @@ import './protesis.css';
       <div class="content">
         <button class="btn-action outline" style="margin-bottom:20px;border:none;padding-left:0;" onclick="window.location.href='/home/?return=perfil'"><i class="fa-solid fa-arrow-left"></i> Volver</button>
         <header class="header-dash" style="margin-bottom:30px;"><div><h1>Catálogo & Solicitudes de Hardware</h1><span style="color:var(--text-muted);font-size:13px;">Gestión de requerimientos clínicos para manufactura robótica.</span></div></header>
-        <div class="grid-protesis">
-          <div class="card-protesis"><div class="img-protesis"><i class="fa-solid fa-hand-sparkles"></i></div><span class="tag-protesis">Transradial Avanzada</span><h3>Hydra Biónica RX-7</h3><p>Prótesis robótica con 5 grados de libertad y conexión mioeléctrica.</p><button class="btn-solicitar" onclick="window.abrirModalSolicitud('Hydra Biónica RX-7')">Solicitar</button></div>
-          <div class="card-protesis"><div class="img-protesis"><i class="fa-solid fa-hand-fist"></i></div><span class="tag-protesis">Ciberware de Impacto</span><h3>Brazos de Gorila</h3><p>Reemplazo ligero para combate pesado. Incrementa fuerza física pasiva.</p><button class="btn-solicitar" onclick="window.abrirModalSolicitud('Brazos de Gorila')">Solicitar</button></div>
-          <div class="card-protesis"><div class="img-protesis"><i class="fa-solid fa-gavel"></i></div><span class="tag-protesis">Ciberware de Filo</span><h3>Garras de Mantis</h3><p>Cuchillas letales ocultas en antebrazos. Ideales para ataques rápidos.</p><button class="btn-solicitar" onclick="window.abrirModalSolicitud('Garras de Mantis')">Solicitar</button></div>
-          <div class="card-protesis"><div class="img-protesis"><i class="fa-solid fa-cable-car"></i></div><span class="tag-protesis">Ciberware de Red</span><h3>Monocable Técnico</h3><p>Fibra nanométrica en la muñeca. Látigo mortal de medio alcance.</p><button class="btn-solicitar" onclick="window.abrirModalSolicitud('Monocable Técnico')">Solicitar</button></div>
+        <div class="grid-protesis" id="grid-protesis">
+          <div style="color:var(--text-muted);font-size:13px;">Cargando catálogo...</div>
         </div>
       </div>
     </div>

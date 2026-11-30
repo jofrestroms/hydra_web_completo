@@ -400,13 +400,13 @@ export function initHome(): void {
     }
 
     const mensaje = document.getElementById('receta-exito-mensaje');
-    if (mensaje) mensaje.textContent = respuesta.mensaje || 'Receta emitida correctamente.';
+    if (mensaje) mensaje.textContent = respuesta.mensaje || 'Receta emitida. Queda pendiente de autorización.';
 
     const correo = document.getElementById('receta-exito-correo');
     if (correo) {
       correo.textContent = respuesta.emailEnviado
         ? `QR enviado a ${pacienteActualData?.email || 'el correo del paciente'}.`
-        : 'No se pudo enviar el correo. Puedes compartir el enlace o el QR manualmente.';
+        : 'El QR se enviará al correo del paciente cuando el Autorizador apruebe la receta.';
     }
 
     const viewer = document.getElementById('receta-exito-viewer') as HTMLAnchorElement | null;

@@ -15,6 +15,7 @@ interface PacienteProtesis {
 
 let catalogoProtesis: CatalogoProtesis[] = [];
 let pacientesProtesis: PacienteProtesis[] = [];
+let itemSolicitud: CatalogoProtesis | null = null;
 let enviandoProtesis = false;
 
 export function initProtesis(): void {
@@ -52,6 +53,42 @@ export function initProtesis(): void {
       console.error('No se pudo cargar el catálogo de prótesis:', e);
       catalogoProtesis = [];
     }
+    renderCatalogo();
+  }
+
+  function escapeHtml(valor: unknown): string {
+    return String(valor ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function renderCatalogo(): void {
+    const grid = document.getElementById('grid-protesis');
+    if (!grid) return;
+    grid.innerHTML = '';
+    if (catalogoProtesis.length === 0) {
+      grid.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">No hay prótesis disponibles.</div>';
+      return;
+    }
+    catalogoProtesis.forEach((item) => {
+      const idItem = Number(item.idItem);
+      const imagen = item.imagenUrl
+        ? `<img src="${escapeHtml(item.imagenUrl)}" alt="${escapeHtml(item.nombre)}">`
+        : '<i class="fa-solid fa-bolt"></i>';
+      const descripcion = item.descripcion || `Prótesis disponible para solicitud. Costo estimado: ${item.costo}.`;
+      grid.insertAdjacentHTML('beforeend', `
+        <div class="card-protesis">
+          <div class="img-protesis">${imagen}</div>
+          <span class="tag-protesis">${escapeHtml(item.tipoNombre || 'Prótesis biónica')}</span>
+          <h3>${escapeHtml(item.nombre)}</h3>
+          <p>${escapeHtml(descripcion)}</p>
+          <button class="btn-solicitar" onclick="window.abrirModalSolicitud(${idItem})">Solicitar</button>
+        </div>
+      `);
+    });
   }
 
   async function cargarPacientes(): Promise<void> {
@@ -77,23 +114,6 @@ export function initProtesis(): void {
     inputRut.value = paciente.rut;
     inputRut.style.backgroundColor = '#f1f5f9';
     inputRut.readOnly = true;
-  }
-
-  function buscarItemPorModelo(modelo: string): CatalogoProtesis | null {
-    const valor = String(modelo || '').toLowerCase();
-    let clave = '';
-    if (valor.includes('rx-7') || valor.includes('rx7')) clave = 'rx-7';
-    else if (valor.includes('gorila')) clave = 'gorila';
-    else if (valor.includes('mantis')) clave = 'mantis';
-    else if (valor.includes('monocable')) clave = 'monocable';
-
-    if (!clave) return null;
-
-    return catalogoProtesis.find((item) => {
-      const nombre = String(item.nombre || '').toLowerCase();
-      if (clave === 'rx-7') return nombre.includes('rx-7') || nombre.includes('rx7');
-      return nombre.includes(clave);
-    }) ?? null;
   }
 
   async function resolverPaciente(rut: string): Promise<string | null> {
@@ -147,8 +167,10 @@ export function initProtesis(): void {
     return runGuardado;
   }
 
-  (window as any).abrirModalSolicitud = function (nombreModelo: string): void {
-    setText('nombre-modelo-solicitud', nombreModelo);
+  (window as any).abrirModalSolicitud = function (idItem: number): void {
+    const item = catalogoProtesis.find((p) => Number(p.idItem) === Number(idItem)) ?? null;
+    itemSolicitud = item;
+    setText('nombre-modelo-solicitud', item?.nombre ?? '—');
     showHide('modal-solicitud', true);
     const err = document.getElementById('error-rut-solicitud');
     if (err) (err as HTMLElement).style.display = 'none';
@@ -179,7 +201,7 @@ export function initProtesis(): void {
       return;
     }
 
-    const item = buscarItemPorModelo(modelo);
+    const item = itemSolicitud;
     if (!item) {
       alert('El modelo seleccionado no está disponible en el catálogo. Recargue la página e intente nuevamente.');
       return;

@@ -8,6 +8,15 @@ import {
   updateEmpleado,
   deletePaciente,
   deleteEmpleado,
+  getCatalogoProtesis,
+  getTiposProtesis,
+  getClinicasProtesis,
+  crearCatalogoProtesis,
+  actualizarCatalogoProtesis,
+  eliminarCatalogoProtesis,
+  type CatalogoOpcion,
+  type CatalogoProtesis,
+  type CatalogoProtesisPayload,
 } from '../../Services/api';
 import { requireRol } from '../../Services/auth';
 
@@ -16,6 +25,9 @@ export function initAdmin(): void {
 
   let listaEmpleadosOriginal: any[] = [];
   let listaPacientesOriginal: any[] = [];
+  let listaProtesisOriginal: CatalogoProtesis[] = [];
+  let opcionesTipos: CatalogoOpcion[] = [];
+  let opcionesClinicas: CatalogoOpcion[] = [];
   let pacienteEditando: any = null;
   let empleadoEditando: any = null;
 
@@ -34,8 +46,24 @@ export function initAdmin(): void {
     return error instanceof Error ? error.message : 'Error inesperado';
   }
 
+  function escapeHtml(valor: unknown): string {
+    return String(valor ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     cargarPacientesAdmin();
+    const inputImagen = document.getElementById('protesis-imagen') as HTMLInputElement | null;
+    inputImagen?.addEventListener('change', () => {
+      const archivo = inputImagen.files?.[0];
+      if (!archivo) return;
+      const preview = document.getElementById('protesis-imagen-preview');
+      if (preview) preview.innerHTML = `<img src="${URL.createObjectURL(archivo)}" alt="Vista previa" style="max-width:100%;max-height:160px;object-fit:contain;border-radius:8px;">`;
+    });
   });
 
   async function cargarPacientesAdmin(): Promise<void> {
@@ -115,40 +143,231 @@ export function initAdmin(): void {
     });
   }
 
-  (window as any).cambiarDirectorio = function (tipo: 'pacientes' | 'empleados'): void {
-    const btnP = document.getElementById('btn-tab-pacientes') as HTMLButtonElement;
-    const btnE = document.getElementById('btn-tab-empleados') as HTMLButtonElement;
-    const cP = document.getElementById('contenedor-pacientes') as HTMLElement;
-    const cE = document.getElementById('contenedor-empleados') as HTMLElement;
-    const fP = document.getElementById('filtros-pacientes') as HTMLElement;
-    const fE = document.getElementById('filtros-empleados') as HTMLElement;
+  function llenarSelect(id: string, opciones: CatalogoOpcion[], placeholder: string): void {
+    const select = document.getElementById(id) as HTMLSelectElement | null;
+    if (!select) return;
+    select.innerHTML = '';
+    const primera = document.createElement('option');
+    primera.value = '';
+    primera.textContent = placeholder;
+    select.appendChild(primera);
+    opciones.forEach((opcion) => {
+      const option = document.createElement('option');
+      option.value = String(opcion.id);
+      option.textContent = opcion.nombre;
+      select.appendChild(option);
+    });
+  }
 
-    if (tipo === 'pacientes') {
-      btnP.classList.remove('outline');
-      btnE.classList.add('outline');
-      cP.style.display = 'block';
-      cE.style.display = 'none';
-      if (fP) fP.style.display = 'flex';
-      if (fE) fE.style.display = 'none';
-      cargarPacientesAdmin();
-    } else {
-      btnE.classList.remove('outline');
-      btnP.classList.add('outline');
-      cE.style.display = 'block';
-      cP.style.display = 'none';
-      if (fE) fE.style.display = 'flex';
-      if (fP) fP.style.display = 'none';
-      cargarEmpleadosAdmin();
+  async function cargarOpcionesProtesis(): Promise<void> {
+    if (opcionesTipos.length === 0) opcionesTipos = await getTiposProtesis();
+    if (opcionesClinicas.length === 0) opcionesClinicas = await getClinicasProtesis();
+    llenarSelect('protesis-tipo', opcionesTipos, 'Seleccionar tipo');
+    llenarSelect('protesis-clinica', opcionesClinicas, 'Seleccionar clínica');
+  }
+
+  async function cargarProtesisAdmin(): Promise<void> {
+    try {
+      const tbody = document.getElementById('cuerpo-tabla-protesis') as HTMLTableSectionElement;
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--primary);">Consultando catálogo... <i class="fa-solid fa-spinner fa-spin"></i></td></tr>';
+      await cargarOpcionesProtesis();
+      listaProtesisOriginal = await getCatalogoProtesis();
+      renderProtesisAdmin(listaProtesisOriginal);
+    } catch (error) {
+      console.error(error);
+      const tbody = document.getElementById('cuerpo-tabla-protesis') as HTMLTableSectionElement;
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--danger);">No se pudo cargar el catálogo de prótesis.</td></tr>';
+    }
+  }
+
+  function renderProtesisAdmin(lista: CatalogoProtesis[]): void {
+    const tbody = document.getElementById('cuerpo-tabla-protesis') as HTMLTableSectionElement;
+    tbody.innerHTML = '';
+    if (lista.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay prótesis registradas.</td></tr>';
+      return;
+    }
+    lista.forEach((item) => {
+      const id = Number(item.idItem);
+      const imagen = item.imagenUrl
+        ? `<img src="${escapeHtml(item.imagenUrl)}" alt="${escapeHtml(item.nombre)}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;">`
+        : '<i class="fa-solid fa-bolt" style="color:var(--text-muted);"></i>';
+      tbody.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td>${imagen}</td>
+          <td>${escapeHtml(item.nombre)}</td>
+          <td>${escapeHtml(item.descripcion || '—')}</td>
+          <td>${escapeHtml(item.stock)} / mín. ${escapeHtml(item.stockMinimo ?? 0)}</td>
+          <td>${escapeHtml(item.tipoNombre || '—')}</td>
+          <td style="white-space: nowrap;">
+            <button class="btn-action outline" onclick="window.abrirModalProtesis(${id})"><i class="fa-solid fa-pen"></i> Modificar</button>
+            <button class="btn-action danger" onclick="window.eliminarProtesisAdmin(${id})"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `);
+    });
+  }
+
+  (window as any).abrirModalProtesis = async function (idItem?: number): Promise<void> {
+    const modal = document.getElementById('modal-protesis') as HTMLElement | null;
+    if (!modal) return;
+    const form = modal.querySelector('form') as HTMLFormElement | null;
+    form?.reset();
+
+    setValor('protesis-id', idItem ?? '');
+    setValor('protesis-nombre', '');
+    setValor('protesis-descripcion', '');
+    setValor('protesis-stock', 0);
+    setValor('protesis-stock-minimo', 1);
+    setValor('protesis-tipo', '');
+    setValor('protesis-clinica', '');
+
+    const titulo = document.getElementById('titulo-modal-protesis');
+    if (titulo) titulo.innerHTML = '<i class="fa-solid fa-bolt"></i> Agregar Prótesis';
+    const preview = document.getElementById('protesis-imagen-preview');
+    if (preview) preview.innerHTML = 'Sin imagen';
+
+    try {
+      await cargarOpcionesProtesis();
+      if (idItem != null) {
+        const item = listaProtesisOriginal.find((p) => Number(p.idItem) === Number(idItem));
+        if (!item) {
+          alert('No se encontró la prótesis seleccionada.');
+          return;
+        }
+        if (titulo) titulo.innerHTML = '<i class="fa-solid fa-pen"></i> Modificar Prótesis';
+        setValor('protesis-id', item.idItem);
+        setValor('protesis-nombre', item.nombre);
+        setValor('protesis-descripcion', item.descripcion || '');
+        setValor('protesis-stock', item.stock);
+        setValor('protesis-stock-minimo', item.stockMinimo ?? 0);
+        setValor('protesis-tipo', item.tipoId ?? '');
+        setValor('protesis-clinica', item.clinicaId ?? '');
+        if (preview && item.imagenUrl) {
+          preview.innerHTML = `<img src="${escapeHtml(item.imagenUrl)}" alt="Imagen de ${escapeHtml(item.nombre)}" style="max-width:100%;max-height:160px;object-fit:contain;border-radius:8px;">`;
+        }
+      }
+      modal.style.display = 'flex';
+    } catch (error) {
+      alert(`No se pudo preparar el formulario. ${mensajeError(error)}`);
     }
   };
 
-  (window as any).abrirModalAgregar = function (tipo: 'paciente' | 'empleado'): void {
+  (window as any).cerrarModalProtesis = function (): void {
+    const modal = document.getElementById('modal-protesis') as HTMLElement | null;
+    if (modal) modal.style.display = 'none';
+  };
+
+  (window as any).guardarProtesisAdmin = async function (): Promise<void> {
+    const getVal = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value.trim();
+    const idTexto = getVal('protesis-id');
+    const nombre = getVal('protesis-nombre');
+    const descripcion = getVal('protesis-descripcion');
+    const stock = Number(getVal('protesis-stock'));
+    const stockMinimo = Number(getVal('protesis-stock-minimo'));
+    const tipoId = Number(getVal('protesis-tipo'));
+    const clinicaTexto = getVal('protesis-clinica');
+    const inputImagen = document.getElementById('protesis-imagen') as HTMLInputElement | null;
+    const imagen = inputImagen?.files?.[0] ?? null;
+    const boton = document.getElementById('btn-guardar-protesis') as HTMLButtonElement | null;
+
+    if (!nombre || !Number.isFinite(tipoId) || tipoId <= 0) {
+      alert('Completa el nombre y selecciona un tipo de prótesis.');
+      return;
+    }
+    if (!Number.isFinite(stock) || stock < 0 || !Number.isFinite(stockMinimo) || stockMinimo < 0) {
+      alert('El stock y el stock mínimo deben ser números mayores o iguales a 0.');
+      return;
+    }
+
+    const payload: CatalogoProtesisPayload = {
+      nombre,
+      descripcion: descripcion || null,
+      stock,
+      stockMinimo,
+      tipoId,
+      clinicaId: clinicaTexto ? Number(clinicaTexto) : null,
+      imagen,
+    };
+
+    if (boton) {
+      boton.disabled = true;
+      boton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+    }
+    try {
+      if (idTexto) await actualizarCatalogoProtesis(Number(idTexto), payload);
+      else await crearCatalogoProtesis(payload);
+      alert(idTexto ? 'Prótesis actualizada correctamente.' : 'Prótesis agregada correctamente.');
+      (window as any).cerrarModalProtesis();
+      await cargarProtesisAdmin();
+    } catch (error) {
+      alert(`No se pudo guardar la prótesis. ${mensajeError(error)}`);
+    } finally {
+      if (boton) {
+        boton.disabled = false;
+        boton.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Prótesis';
+      }
+    }
+  };
+
+  (window as any).eliminarProtesisAdmin = async function (idItem: number): Promise<void> {
+    const item = listaProtesisOriginal.find((p) => Number(p.idItem) === Number(idItem));
+    if (!item) return;
+    if (!confirm(`¿Eliminar la prótesis "${item.nombre}"?\nLa imagen asociada también se borrará del bucket.`)) return;
+    try {
+      await eliminarCatalogoProtesis(Number(idItem));
+      alert('Prótesis eliminada correctamente.');
+      await cargarProtesisAdmin();
+    } catch (error) {
+      alert(`No se pudo eliminar la prótesis. ${mensajeError(error)}`);
+    }
+  };
+
+  (window as any).cambiarDirectorio = function (tipo: 'pacientes' | 'empleados' | 'protesis'): void {
+    const botones: Record<string, HTMLElement | null> = {
+      pacientes: document.getElementById('btn-tab-pacientes'),
+      empleados: document.getElementById('btn-tab-empleados'),
+      protesis: document.getElementById('btn-tab-protesis'),
+    };
+    const contenedores: Record<string, HTMLElement | null> = {
+      pacientes: document.getElementById('contenedor-pacientes'),
+      empleados: document.getElementById('contenedor-empleados'),
+      protesis: document.getElementById('contenedor-protesis'),
+    };
+    const filtros: Record<string, HTMLElement | null> = {
+      pacientes: document.getElementById('filtros-pacientes'),
+      empleados: document.getElementById('filtros-empleados'),
+    };
+
+    Object.entries(botones).forEach(([clave, boton]) => {
+      if (!boton) return;
+      if (clave === tipo) boton.classList.remove('outline');
+      else boton.classList.add('outline');
+    });
+    Object.entries(contenedores).forEach(([clave, contenedor]) => {
+      if (contenedor) contenedor.style.display = clave === tipo ? 'block' : 'none';
+    });
+    Object.entries(filtros).forEach(([clave, filtro]) => {
+      if (filtro) filtro.style.display = clave === tipo ? 'flex' : 'none';
+    });
+
+    if (tipo === 'pacientes') cargarPacientesAdmin();
+    else if (tipo === 'empleados') cargarEmpleadosAdmin();
+    else cargarProtesisAdmin();
+  };
+
+  (window as any).abrirModalAgregar = function (tipo: 'paciente' | 'empleado' | 'protesis'): void {
+    if (tipo === 'protesis') {
+      void (window as any).abrirModalProtesis();
+      return;
+    }
     const modal = document.getElementById(tipo === 'paciente' ? 'modal-agregar-paciente' : 'modal-agregar-empleado') as HTMLElement;
     if (modal) modal.style.display = 'flex';
   };
 
-  (window as any).cerrarModalAgregar = function (tipo: 'paciente' | 'empleado'): void {
-    const modal = document.getElementById(tipo === 'paciente' ? 'modal-agregar-paciente' : 'modal-agregar-empleado') as HTMLElement;
+  (window as any).cerrarModalAgregar = function (tipo: 'paciente' | 'empleado' | 'protesis'): void {
+    const id = tipo === 'paciente' ? 'modal-agregar-paciente' : tipo === 'empleado' ? 'modal-agregar-empleado' : 'modal-protesis';
+    const modal = document.getElementById(id) as HTMLElement;
     if (modal) { modal.style.display = 'none'; const form = modal.querySelector('form'); if (form) form.reset(); }
   };
 

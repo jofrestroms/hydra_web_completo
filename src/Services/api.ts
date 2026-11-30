@@ -99,13 +99,31 @@ export interface EmitirRecetaResponse {
 export interface CatalogoProtesis {
   idItem: number;
   nombre: string;
+  descripcion?: string | null;
   stock: number;
   stockMinimo?: number | null;
   tipoId?: number | null;
   tipoNombre?: string | null;
   clinicaId?: number | null;
   clinicaNombre?: string | null;
+  imagenKey?: string | null;
+  imagenUrl?: string | null;
   costo: string;
+}
+
+export interface CatalogoProtesisPayload {
+  nombre: string;
+  descripcion?: string | null;
+  stock: number;
+  stockMinimo: number;
+  tipoId: number;
+  clinicaId?: number | null;
+  imagen?: File | null;
+}
+
+export interface CatalogoOpcion {
+  id: number;
+  nombre: string;
 }
 
 export interface SolicitudProtesisPendiente {
@@ -147,6 +165,21 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
       ...authHeaders(),
       ...(options?.headers as Record<string, string> | undefined),
     },
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || err.message || `HTTP ${res.status}`);
+  }
+  if (res.status === 204) return undefined as T;
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+async function requestFormData<T>(url: string, body: FormData, method: 'POST' | 'PUT'): Promise<T> {
+  const res = await fetch(url, {
+    method,
+    body,
+    headers: authHeaders(),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -375,6 +408,38 @@ export function cambiarEstadoReceta(
 
 export function getCatalogoProtesis(): Promise<CatalogoProtesis[]> {
   return request<CatalogoProtesis[]>(`${API_URL}/protesis-gestion/catalogo`);
+}
+
+export function getTiposProtesis(): Promise<CatalogoOpcion[]> {
+  return request<CatalogoOpcion[]>(`${API_URL}/protesis-gestion/catalogo/tipos`);
+}
+
+export function getClinicasProtesis(): Promise<CatalogoOpcion[]> {
+  return request<CatalogoOpcion[]>(`${API_URL}/protesis-gestion/catalogo/clinicas`);
+}
+
+function catalogoFormData(data: CatalogoProtesisPayload): FormData {
+  const form = new FormData();
+  form.append('nombre', data.nombre);
+  form.append('descripcion', data.descripcion ?? '');
+  form.append('stock', String(data.stock));
+  form.append('stockMinimo', String(data.stockMinimo));
+  form.append('tipoId', String(data.tipoId));
+  if (data.clinicaId != null) form.append('clinicaId', String(data.clinicaId));
+  if (data.imagen) form.append('imagen', data.imagen);
+  return form;
+}
+
+export function crearCatalogoProtesis(data: CatalogoProtesisPayload): Promise<CatalogoProtesis> {
+  return requestFormData<CatalogoProtesis>(`${API_URL}/protesis-gestion/catalogo`, catalogoFormData(data), 'POST');
+}
+
+export function actualizarCatalogoProtesis(idItem: number, data: CatalogoProtesisPayload): Promise<CatalogoProtesis> {
+  return requestFormData<CatalogoProtesis>(`${API_URL}/protesis-gestion/catalogo/${idItem}`, catalogoFormData(data), 'PUT');
+}
+
+export function eliminarCatalogoProtesis(idItem: number): Promise<void> {
+  return request<void>(`${API_URL}/protesis-gestion/catalogo/${idItem}`, { method: 'DELETE' });
 }
 
 export function getSolicitudesProtesisPendientes(): Promise<SolicitudProtesisPendiente[]> {

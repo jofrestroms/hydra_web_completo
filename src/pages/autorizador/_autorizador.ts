@@ -198,8 +198,11 @@ export function initAutorizador(): void {
 
   async function aplicarDecisionReceta(id: number, estado: 'APROBADO' | 'RECHAZADO', motivo: string): Promise<void> {
     try {
-      await cambiarEstadoReceta(id, estado, motivo, nombreAutorizador());
-      mostrarMensajeRecetas(estado === 'APROBADO' ? 'Receta aprobada. Ya puede ser entregada por Farmacia.' : 'Receta rechazada. El QR quedó bloqueado.');
+      const respuesta = await cambiarEstadoReceta(id, estado, motivo, nombreAutorizador());
+      const texto = respuesta.mensaje || (estado === 'APROBADO'
+        ? 'Receta aprobada. Ya puede ser entregada por Farmacia.'
+        : 'Receta rechazada. El QR quedó bloqueado.');
+      mostrarMensajeRecetas(texto);
       await cargarRecetas();
     } catch (e) {
       mostrarMensajeRecetas(e instanceof Error ? e.message : 'No se pudo actualizar la receta.', true);
