@@ -263,6 +263,7 @@ export function initHome(): void {
   function estadoRecetaLegible(estado: string): { texto: string; color: string; fondo: string } {
     const mapa: Record<string, { texto: string; color: string; fondo: string }> = {
       PENDIENTE: { texto: 'Pendiente', color: '#b45309', fondo: '#fef3c7' },
+      APROBADO: { texto: 'Aprobada', color: '#2563eb', fondo: '#dbeafe' },
       ENTREGADO: { texto: 'Entregada', color: '#15803d', fondo: '#dcfce7' },
       ENTREGADO_INCOMPLETO: { texto: 'Entregada incompleta', color: '#a16207', fondo: '#fef9c3' },
       RECHAZADO: { texto: 'Rechazada', color: '#b91c1c', fondo: '#fee2e2' },

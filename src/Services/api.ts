@@ -64,7 +64,7 @@ export interface RecetaEmitida {
   medicoNombre?: string | null;
   medicamentos: MedicamentoReceta[];
   indicaciones?: string | null;
-  estado: 'PENDIENTE' | 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO';
+  estado: 'PENDIENTE' | 'APROBADO' | 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO';
   motivo?: string | null;
   creadoEn?: string;
   entregadoEn?: string | null;
@@ -359,7 +359,7 @@ export function getRecetaPorToken(token: string): Promise<RecetaEmitida> {
 
 export function cambiarEstadoReceta(
   id: number,
-  estado: 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO',
+  estado: 'APROBADO' | 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO',
   motivo: string,
   autorizador: string
 ): Promise<RecetaEmitida> {

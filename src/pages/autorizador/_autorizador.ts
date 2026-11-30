@@ -1,6 +1,7 @@
 import { desencriptarSeguro, getUsuarioSesion } from '../../Services/crypto';
 import {
   aprobarSolicitudProtesis,
+  cambiarEstadoReceta,
   getRecetas,
   getSolicitudesProtesisPendientes,
   rechazarSolicitudProtesis,
@@ -10,6 +11,7 @@ import { requireRol } from '../../Services/auth';
 import { WEB_BASE_URL } from '../../Services/config';
 
 let solicitudesProtesisPendientes: SolicitudProtesisPendiente[] = [];
+let accionRecetaPendiente: { id: number; estado: 'RECHAZADO' } | null = null;
 interface FinanzasPaciente { prevision: string; seguro: string; cobertura: string; }
 
 export function initAutorizador(): void {
@@ -22,6 +24,12 @@ export function initAutorizador(): void {
       const nombre = `${usuario.nombre || ''} ${usuario.apellidoPaterno || ''}`.trim();
       el.innerText = `Autorizador: ${nombre || usuario.correo || 'Usuario'}`;
     }
+    document.getElementById('lista-recetas-pendientes')?.addEventListener('click', manejarAccionReceta);
+    document.getElementById('auth-modal-cancelar')?.addEventListener('click', cerrarModalReceta);
+    document.getElementById('auth-modal-form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void confirmarModalReceta();
+    });
     cargarRecetas();
     renderizarSolicitudesProtesis();
   });
@@ -38,6 +46,7 @@ export function initAutorizador(): void {
   function estadoRecetaLegible(estado: string): { texto: string; color: string; fondo: string } {
     const mapa: Record<string, { texto: string; color: string; fondo: string }> = {
       PENDIENTE: { texto: 'Pendiente', color: '#b45309', fondo: '#fef3c7' },
+      APROBADO: { texto: 'Aprobada', color: '#2563eb', fondo: '#dbeafe' },
       ENTREGADO: { texto: 'Entregada', color: '#15803d', fondo: '#dcfce7' },
       ENTREGADO_INCOMPLETO: { texto: 'Entregada incompleta', color: '#a16207', fondo: '#fef9c3' },
       RECHAZADO: { texto: 'Rechazada', color: '#b91c1c', fondo: '#fee2e2' },
@@ -94,7 +103,16 @@ export function initAutorizador(): void {
           ? `<br><span style="font-size: 11px; color: #64748b;">Motivo: ${escaparHtml(r.motivo)}</span>`
           : '';
         const viewer = r.viewerUrl || `${WEB_BASE_URL}/receta/?token=${encodeURIComponent(r.token)}`;
+        const decision = r.estado === 'PENDIENTE' ? `
+          <button class="btn-action" style="background-color:#10b981;color:white;border:none;padding:6px 12px;font-size:12px;" data-estado-receta="APROBADO" data-id="${Number(r.id)}">
+            <i class="fa-solid fa-check"></i> Aprobar
+          </button>
+          <button class="btn-action outline" style="color:#ef4444;border-color:#ef4444;padding:6px 12px;font-size:12px;" data-estado-receta="RECHAZADO" data-id="${Number(r.id)}">
+            <i class="fa-solid fa-xmark"></i> Rechazar
+          </button>
+        ` : '';
         const acciones = `
+          ${decision}
           <button class="btn-action outline" style="color:#2563eb;border-color:#2563eb;padding:6px 12px;font-size:12px;" data-url="${escaparHtml(viewer)}" onclick="window.open(this.dataset.url, '_blank')">
             <i class="fa-solid fa-qrcode"></i> Ver / QR
           </button>
@@ -117,6 +135,76 @@ export function initAutorizador(): void {
   }
 
   (window as any).recargarRecetas = cargarRecetas;
+
+  function nombreAutorizador(): string {
+    const usuario = getUsuarioSesion();
+    const nombre = `${usuario?.nombre || ''} ${usuario?.apellidoPaterno || ''}`.trim();
+    return nombre || usuario?.correo || 'Autorizador';
+  }
+
+  function mostrarMensajeRecetas(mensaje: string, error = false): void {
+    const alerta = document.getElementById('auth-recetas-alerta');
+    if (!alerta) return;
+    alerta.textContent = mensaje;
+    alerta.style.display = 'block';
+    alerta.style.color = error ? '#b91c1c' : '#15803d';
+  }
+
+  function manejarAccionReceta(event: Event): void {
+    const boton = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-estado-receta]');
+    if (!boton) return;
+    const id = Number(boton.dataset.id);
+    const estado = boton.dataset.estadoReceta as 'APROBADO' | 'RECHAZADO' | undefined;
+    if (!id || !estado) return;
+    if (estado === 'APROBADO') {
+      void aplicarDecisionReceta(id, estado, '');
+      return;
+    }
+    abrirModalReceta(id);
+  }
+
+  function abrirModalReceta(id: number): void {
+    const modal = document.getElementById('auth-modal-motivo') as HTMLDialogElement | null;
+    if (!modal) return;
+    accionRecetaPendiente = { id, estado: 'RECHAZADO' };
+    const texto = document.getElementById('auth-modal-motivo-texto') as HTMLTextAreaElement | null;
+    const error = document.getElementById('auth-modal-error');
+    if (texto) texto.value = '';
+    if (error) error.hidden = true;
+    modal.showModal();
+  }
+
+  function cerrarModalReceta(): void {
+    const modal = document.getElementById('auth-modal-motivo') as HTMLDialogElement | null;
+    modal?.close();
+    accionRecetaPendiente = null;
+  }
+
+  async function confirmarModalReceta(): Promise<void> {
+    const accion = accionRecetaPendiente;
+    if (!accion) return;
+    const motivo = (document.getElementById('auth-modal-motivo-texto') as HTMLTextAreaElement | null)?.value.trim() ?? '';
+    const error = document.getElementById('auth-modal-error');
+    if (!motivo) {
+      if (error) {
+        error.textContent = 'Debe indicar el motivo del rechazo.';
+        error.hidden = false;
+      }
+      return;
+    }
+    cerrarModalReceta();
+    await aplicarDecisionReceta(accion.id, accion.estado, motivo);
+  }
+
+  async function aplicarDecisionReceta(id: number, estado: 'APROBADO' | 'RECHAZADO', motivo: string): Promise<void> {
+    try {
+      await cambiarEstadoReceta(id, estado, motivo, nombreAutorizador());
+      mostrarMensajeRecetas(estado === 'APROBADO' ? 'Receta aprobada. Ya puede ser entregada por Farmacia.' : 'Receta rechazada. El QR quedó bloqueado.');
+      await cargarRecetas();
+    } catch (e) {
+      mostrarMensajeRecetas(e instanceof Error ? e.message : 'No se pudo actualizar la receta.', true);
+    }
+  }
 
   async function renderizarSolicitudesProtesis(): Promise<void> {
     const tbody = document.getElementById('lista-solicitudes-pendientes') as HTMLTableSectionElement | null;

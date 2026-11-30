@@ -13,6 +13,7 @@ import type { PacienteLegible } from '../../Services/crypto';
 
 const ESTADOS: Record<string, { label: string; clase: string }> = {
   PENDIENTE: { label: 'Pendiente', clase: 'badge-pendiente' },
+  APROBADO: { label: 'Aprobada', clase: 'badge-pendiente' },
   ENTREGADO: { label: 'Entregada', clase: 'badge-entregado' },
   ENTREGADO_INCOMPLETO: { label: 'Entregada incompleta', clase: 'badge-incompleto' },
   RECHAZADO: { label: 'Rechazada', clase: 'badge-rechazado' },

@@ -2,6 +2,7 @@ import { getRecetaPorToken, type RecetaEmitida } from '../../Services/api';
 
 const ESTADOS: Record<string, { label: string; clase: string }> = {
   PENDIENTE: { label: 'Pendiente de entrega', clase: 'pendiente' },
+  APROBADO: { label: 'Aprobada', clase: 'pendiente' },
   ENTREGADO: { label: 'Entregada', clase: 'entregado' },
   ENTREGADO_INCOMPLETO: { label: 'Entregada incompleta', clase: 'incompleto' },
   RECHAZADO: { label: 'Rechazada', clase: 'rechazado' },

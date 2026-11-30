@@ -2,11 +2,12 @@ import { requireFarmacia, type FarmaciaSesion } from '../../Services/auth';
 import { cambiarEstadoReceta, getRecetas, type RecetaEmitida } from '../../Services/api';
 import { WEB_BASE_URL } from '../../Services/config';
 
-type Filtro = 'TODAS' | 'PENDIENTE' | 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO';
+type Filtro = 'TODAS' | 'PENDIENTE' | 'APROBADO' | 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO';
 type EstadoAccion = 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO';
 
 const ESTADOS: Record<string, { label: string; clase: string }> = {
   PENDIENTE: { label: 'Pendiente', clase: 'badge-pendiente' },
+  APROBADO: { label: 'Aprobada', clase: 'badge-pendiente' },
   ENTREGADO: { label: 'Entregada', clase: 'badge-entregado' },
   ENTREGADO_INCOMPLETO: { label: 'Entregada incompleta', clase: 'badge-incompleto' },
   RECHAZADO: { label: 'Rechazada', clase: 'badge-rechazado' },
@@ -96,7 +97,7 @@ export function initFarmacia(): void {
 
   function actualizarEstadisticas(): void {
     const contar = (estado: string) => recetas.filter((r) => r.estado === estado).length;
-    setTexto('stat-pendientes', contar('PENDIENTE'));
+    setTexto('stat-pendientes', contar('PENDIENTE') + contar('APROBADO'));
     setTexto('stat-entregadas', contar('ENTREGADO'));
     setTexto('stat-incompletas', contar('ENTREGADO_INCOMPLETO'));
     setTexto('stat-rechazadas', contar('RECHAZADO'));
@@ -106,7 +107,11 @@ export function initFarmacia(): void {
     const contenedor = document.getElementById('farmacia-lista');
     if (!contenedor) return;
 
-    const visibles = filtro === 'TODAS' ? recetas : recetas.filter((r) => r.estado === filtro);
+    const visibles = filtro === 'TODAS'
+      ? recetas
+      : filtro === 'PENDIENTE'
+        ? recetas.filter((r) => r.estado === 'PENDIENTE' || r.estado === 'APROBADO')
+        : recetas.filter((r) => r.estado === filtro);
     if (!visibles.length) {
       contenedor.innerHTML = `<div class="portal-empty">No hay recetas ${filtro === 'TODAS' ? '' : 'con este estado'}.</div>`;
       return;
@@ -131,7 +136,7 @@ export function initFarmacia(): void {
         ? `<div class="farm-procesada">${receta.entregadoPor ? `Gestionada por ${escaparHtml(receta.entregadoPor)}` : 'Receta gestionada'}${receta.entregadoEn ? ` · ${escaparHtml(formatoFecha(receta.entregadoEn))}` : ''}</div>`
         : '';
     const acciones =
-      receta.estado === 'PENDIENTE'
+      receta.estado === 'PENDIENTE' || receta.estado === 'APROBADO'
         ? `<div class="farm-acciones">
              <button type="button" class="farm-btn entregado" data-id="${receta.id}" data-estado="ENTREGADO">
                <i class="fa-solid fa-check"></i> Entregado
@@ -157,6 +162,7 @@ export function initFarmacia(): void {
         <div class="farm-receta-meta">
           <span><i class="fa-solid fa-user-doctor"></i> ${escaparHtml(receta.medicoNombre || 'Médico no informado')}</span>
           <a href="${escaparHtml(viewer)}" target="_blank" rel="noopener"><i class="fa-solid fa-qrcode"></i> Ver receta / QR</a>
+          ${receta.pdfUrl ? `<a href="${escaparHtml(receta.pdfUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> PDF</a>` : ''}
         </div>
         <ul class="farm-meds">${medsHtml || '<li><span>Sin medicamentos registrados</span></li>'}</ul>
         ${motivo}
@@ -211,9 +217,11 @@ export function initFarmacia(): void {
     const texto = (document.getElementById('modal-motivo-texto') as HTMLTextAreaElement | null)?.value.trim() ?? '';
     const error = document.getElementById('modal-error');
 
-    if (accionPendiente.estado === 'ENTREGADO_INCOMPLETO' && !texto) {
+    if ((accionPendiente.estado === 'ENTREGADO_INCOMPLETO' || accionPendiente.estado === 'RECHAZADO') && !texto) {
       if (error) {
-        error.textContent = 'El motivo es obligatorio para la entrega incompleta.';
+        error.textContent = accionPendiente.estado === 'RECHAZADO'
+          ? 'El motivo es obligatorio para rechazar la receta.'
+          : 'El motivo es obligatorio para la entrega incompleta.';
         error.hidden = false;
       }
       return;
