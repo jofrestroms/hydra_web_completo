@@ -1,0 +1,200 @@
+.farm-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.farm-stat {
+  background: var(--card-bg);
+  border-radius: 18px;
+  box-shadow: var(--soft-shadow);
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.farm-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex: 0 0 auto;
+}
+.farm-stat-icon.pending { background: #eef2ff; color: #4f46e5; }
+.farm-stat-icon.ok { background: #e8faf3; color: #047857; }
+.farm-stat-icon.warn { background: #fff7e6; color: #b45309; }
+.farm-stat-icon.bad { background: #fff0f0; color: #b42318; }
+
+.farm-stat small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.farm-stat strong { font-size: 22px; line-height: 1.2; }
+
+.farm-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.farm-tab {
+  border: 1px solid #e6e8f0;
+  background: white;
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 8px 13px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.farm-tab:hover { color: var(--primary); border-color: #d8d0ff; }
+.farm-tab.active { background: var(--primary-light); color: var(--primary); border-color: transparent; }
+
+.farm-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.farm-receta {
+  border: 1px solid #eef0f7;
+  border-radius: 16px;
+  padding: 15px;
+  background: #fcfcff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.farm-receta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.farm-receta-top strong { display: block; font-size: 15px; }
+.farm-receta-top small { font-size: 11px; color: var(--text-muted); }
+
+.farm-receta-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #556;
+  flex-wrap: wrap;
+}
+.farm-receta-meta i { color: var(--primary); margin-right: 4px; }
+.farm-receta-meta a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.farm-meds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.farm-meds li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px dashed #eef0f7;
+  padding-bottom: 4px;
+}
+.farm-meds li:last-child { border-bottom: none; }
+.farm-meds small { color: var(--text-muted); font-size: 11px; }
+
+.farm-motivo {
+  background: #fff7e6;
+  color: #7a3d00;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12px;
+}
+
+.farm-procesada {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.farm-acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 3px;
+}
+
+.farm-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: 0.2s;
+}
+.farm-btn:hover { transform: translateY(-1px); }
+.farm-btn.entregado { background: #e8faf3; color: #047857; }
+.farm-btn.incompleto { background: #fff7e6; color: #b45309; }
+.farm-btn.rechazado { background: #fff0f0; color: #b42318; }
+
+.farm-modal {
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: 480px;
+  width: calc(100% - 30px);
+}
+.farm-modal::backdrop {
+  background: rgba(20, 22, 40, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.farm-modal-card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 25px 60px rgba(20, 22, 40, 0.25);
+}
+.farm-modal-card h2 { margin: 0 0 6px; font-size: 20px; }
+.farm-modal-card p { margin: 0 0 14px; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+.farm-modal-card label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.farm-modal-error { color: #b42318; font-size: 12px; margin: 8px 0 0; }
+.farm-modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .farm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .farm-stats { grid-template-columns: 1fr; }
+}

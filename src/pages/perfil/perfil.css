@@ -1,0 +1,177 @@
+.perfil-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.perfil-avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.perfil-avatar {
+  width: 118px;
+  height: 118px;
+  border-radius: 32px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 700;
+  overflow: hidden;
+  box-shadow: 0 12px 25px rgba(108, 92, 231, 0.28);
+}
+
+.perfil-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.perfil-resumen {
+  flex: 1;
+  min-width: 220px;
+}
+
+.perfil-resumen h2 {
+  margin: 4px 0 4px;
+  font-size: 26px;
+}
+
+.perfil-resumen p {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.perfil-contacto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  color: #556;
+  font-size: 13px;
+}
+
+.perfil-contacto i {
+  color: var(--primary);
+  margin-right: 4px;
+}
+
+.perfil-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.perfil-info-item {
+  background: #fafbff;
+  border: 1px solid #f0f1f6;
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.perfil-info-item span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.perfil-info-item strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#documentos,
+#recetas {
+  scroll-margin-top: 20px;
+}
+
+.receta-item {
+  border: 1px solid #eef0f7;
+  border-radius: 15px;
+  padding: 14px;
+  background: #fcfcff;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.receta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.receta-top strong {
+  display: block;
+  font-size: 14px;
+}
+
+.receta-top small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.receta-meds {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: #445;
+}
+
+.receta-meds small {
+  color: var(--text-muted);
+}
+
+.receta-indicaciones {
+  margin: 0;
+  font-size: 12px;
+  color: #667;
+  background: #f5f6fb;
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.receta-motivo {
+  font-size: 12px;
+  color: #b45309;
+  background: #fff7e6;
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.receta-acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .perfil-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .perfil-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 26px;
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .perfil-info-grid {
+    grid-template-columns: 1fr;
+  }
+}

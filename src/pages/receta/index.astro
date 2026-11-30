@@ -1,0 +1,102 @@
+---
+import '../../styles/global.css';
+import './receta.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Hydra | Receta médica</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body class="rx-body">
+    <header class="rx-top">
+      <div class="rx-brand">HYDRA</div>
+      <span>Receta médica digital</span>
+    </header>
+
+    <main class="rx-main">
+      <div id="rx-loading" class="rx-state">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <p>Validando receta...</p>
+      </div>
+
+      <section id="rx-error" class="rx-state rx-error" hidden>
+        <i class="fa-solid fa-file-circle-xmark"></i>
+        <h1>Receta no encontrada</h1>
+        <p id="rx-error-texto">El enlace no es válido o la receta no existe.</p>
+        <a class="rx-btn outline" href="/login/">Ir a Hydra</a>
+      </section>
+
+      <section id="rx-bloqueada" class="rx-state rx-bloqueada" hidden>
+        <i class="fa-solid fa-ban"></i>
+        <h1>Receta rechazada</h1>
+        <p>Esta receta no puede ser dispensada.</p>
+        <div class="rx-motivo">
+          <span>Motivo</span>
+          <strong id="rx-bloqueada-motivo">—</strong>
+        </div>
+        <small id="rx-bloqueada-fecha"></small>
+      </section>
+
+      <article id="rx-receta" hidden>
+        <header class="rx-header">
+          <div>
+            <span class="rx-eyebrow">Receta médica</span>
+            <h1 id="rx-paciente">—</h1>
+            <p id="rx-cedula">—</p>
+          </div>
+          <span class="rx-badge" id="rx-estado">—</span>
+        </header>
+
+        <div class="rx-meta">
+          <div><span>Médico</span><strong id="rx-medico">—</strong></div>
+          <div><span>Fecha de emisión</span><strong id="rx-fecha">—</strong></div>
+          <div><span>Código</span><strong id="rx-token">—</strong></div>
+        </div>
+
+        <section class="rx-section">
+          <h2><i class="fa-solid fa-pills"></i> Medicamentos</h2>
+          <div id="rx-medicamentos" class="rx-meds"></div>
+        </section>
+
+        <section class="rx-section" id="rx-indicaciones-seccion" hidden>
+          <h2><i class="fa-solid fa-notes-medical"></i> Indicaciones</h2>
+          <p id="rx-indicaciones" class="rx-indicaciones"></p>
+        </section>
+
+        <div id="rx-motivo-wrap" class="rx-motivo" hidden>
+          <span>Observación de farmacia</span>
+          <strong id="rx-motivo">—</strong>
+        </div>
+
+        <div class="rx-footer">
+          <div class="rx-qr">
+            <canvas id="rx-qr" width="180" height="180"></canvas>
+            <small>Escanea para abrir esta receta</small>
+          </div>
+          <div class="rx-acciones">
+            <a class="rx-btn" id="rx-pdf" href="#" target="_blank" rel="noopener" hidden>
+              <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+            </a>
+            <button type="button" class="rx-btn outline" id="rx-imprimir">
+              <i class="fa-solid fa-print"></i> Imprimir
+            </button>
+          </div>
+        </div>
+
+        <p class="rx-nota">
+          Documento generado por Hydra Salud. La farmacia marca el estado de entrega al momento de dispensar.
+        </p>
+      </article>
+    </main>
+
+    <script>
+      import { initRecetaViewer } from './_receta';
+      initRecetaViewer();
+    </script>
+  </body>
+</html>

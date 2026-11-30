@@ -1,0 +1,87 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import './perfil.css';
+---
+
+<PortalLayout
+  title="Mi perfil"
+  active="perfil"
+  roleLabel="Paciente"
+  nombreInicial="Cargando..."
+  chatHref="/chat-paciente/"
+>
+  <a slot="actions" class="portal-btn ghost" href="/chat-paciente/">
+    <i class="fa-solid fa-comments"></i> Hablar con mi médico
+  </a>
+
+  <div id="perfil-alerta" class="portal-alert" hidden></div>
+
+  <section class="perfil-hero portal-card">
+    <div class="perfil-avatar-wrap">
+      <div class="perfil-avatar" id="perfil-avatar">
+        <img id="perfil-foto" alt="Foto de perfil" hidden />
+        <span id="perfil-iniciales">--</span>
+      </div>
+      <button type="button" class="portal-btn small ghost" id="btn-cambiar-foto">
+        <i class="fa-solid fa-camera"></i> Cambiar foto
+      </button>
+      <input type="file" id="input-foto" accept="image/*" hidden />
+    </div>
+
+    <div class="perfil-resumen">
+      <span class="portal-role">Paciente</span>
+      <h2 id="perfil-nombre">Cargando...</h2>
+      <p id="perfil-run">RUN: —</p>
+      <div class="perfil-contacto">
+        <span><i class="fa-solid fa-envelope"></i> <span id="perfil-correo">—</span></span>
+        <span><i class="fa-solid fa-phone"></i> <span id="perfil-telefono">—</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="portal-card perfil-datos">
+    <div class="portal-card-header">
+      <h2><i class="fa-solid fa-id-card"></i> Datos personales</h2>
+    </div>
+    <div class="perfil-info-grid">
+      <div class="perfil-info-item"><span>Nombre completo</span><strong id="dato-nombre">—</strong></div>
+      <div class="perfil-info-item"><span>RUN</span><strong id="dato-run">—</strong></div>
+      <div class="perfil-info-item"><span>Edad</span><strong id="dato-edad">—</strong></div>
+      <div class="perfil-info-item"><span>Género</span><strong id="dato-genero">—</strong></div>
+      <div class="perfil-info-item"><span>Altura</span><strong id="dato-altura">—</strong></div>
+      <div class="perfil-info-item"><span>Peso</span><strong id="dato-peso">—</strong></div>
+    </div>
+  </section>
+
+  <div class="portal-grid-2" id="perfil-columnas">
+    <section class="portal-card" id="documentos">
+      <div class="portal-card-header">
+        <h2><i class="fa-solid fa-folder-open"></i> Mis documentos</h2>
+        <button type="button" class="portal-btn small" id="btn-subir-documento">
+          <i class="fa-solid fa-upload"></i> Subir
+        </button>
+        <input type="file" id="input-documento" hidden />
+      </div>
+      <div class="portal-list" id="lista-documentos">
+        <div class="portal-empty">Cargando documentos...</div>
+      </div>
+    </section>
+
+    <section class="portal-card" id="recetas">
+      <div class="portal-card-header">
+        <h2><i class="fa-solid fa-file-prescription"></i> Mis recetas</h2>
+        <button type="button" class="portal-btn small ghost" id="btn-recargar-recetas">
+          <i class="fa-solid fa-rotate"></i> Actualizar
+        </button>
+      </div>
+      <div class="portal-list" id="lista-recetas">
+        <div class="portal-empty">Cargando recetas...</div>
+      </div>
+    </section>
+  </div>
+</PortalLayout>
+
+<script>
+  import { initPerfil } from './_perfil';
+  initPerfil();
+</script>

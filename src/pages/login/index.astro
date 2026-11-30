@@ -1,0 +1,69 @@
+---
+import '../../styles/global.css';
+import './login.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Hydra | Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body>
+    <div id="login-view">
+      <div class="login-container">
+        <img src="/logo-hydra.png" alt="Hydra" class="login-logo" onerror="this.style.display='none'" />
+        <i class="fa-solid fa-circle-user login-user-icon"></i>
+        <h1>Hydra</h1>
+        <p id="login-subtitulo">Ingresa con tu correo institucional</p>
+
+        <div class="login-tabs" role="tablist">
+          <button type="button" class="login-tab active" data-tab="staff">Staff</button>
+          <button type="button" class="login-tab" data-tab="paciente">Paciente</button>
+          <button type="button" class="login-tab" data-tab="familiar">Familiar</button>
+          <button type="button" class="login-tab" data-tab="farmacia">Farmacia</button>
+        </div>
+
+        <form id="login-form" autocomplete="on">
+          <div class="input-group" id="grupo-correo">
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-envelope"></i>
+              <input type="email" id="login-correo" placeholder="ejemplo@hospital.cl" autocomplete="username" />
+            </div>
+          </div>
+
+          <div class="input-group" id="grupo-run" hidden>
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-id-card"></i>
+              <input type="text" id="login-run" placeholder="12.345.678-9" inputmode="text" autocomplete="username" />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="login-password" placeholder="Contraseña" autocomplete="current-password" />
+            </div>
+          </div>
+
+          <div id="login-error" class="login-error" hidden></div>
+
+          <button type="submit" class="btn-login" id="btn-login">
+            Iniciar sesión <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <a href="/olvidar-contrasena/" id="link-recuperar" class="login-link" hidden>¿Olvidaste tu contraseña?</a>
+        <p class="login-footer">Hydra Salud · Plataforma clínica</p>
+      </div>
+    </div>
+
+    <script>
+      import { initLogin } from './_login';
+      initLogin();
+    </script>
+  </body>
+</html>

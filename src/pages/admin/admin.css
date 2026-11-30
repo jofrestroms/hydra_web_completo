@@ -1,0 +1,40 @@
+.form-input {
+  width: 100%;
+  padding: 10px;
+  outline: none;
+  margin-top: 5px;
+  box-sizing: border-box;
+}
+
+.btn-action.danger {
+  background: var(--danger);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(255, 118, 117, 0.2);
+}
+
+.btn-action.danger:hover {
+  box-shadow: 0 6px 15px rgba(255, 118, 117, 0.3);
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bg-success {
+  background: rgba(0, 184, 148, 0.15);
+  color: #00b894;
+}
+
+.bg-primary {
+  background: rgba(108, 92, 231, 0.15);
+  color: #6c5ce7;
+}
+
+.bg-secondary {
+  background: rgba(116, 185, 255, 0.18);
+  color: #3b82f6;
+}

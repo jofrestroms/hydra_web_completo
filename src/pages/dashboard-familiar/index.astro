@@ -1,0 +1,78 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import 'leaflet/dist/leaflet.css';
+import './dashboard-familiar.css';
+---
+
+<PortalLayout
+  title="Dashboard del paciente"
+  active="dashboard"
+  roleLabel="Familiar"
+  nombreInicial="Cargando..."
+  chatHref="/chat-familiar/"
+  showDashboard
+  showCambiar
+>
+  <a slot="actions" class="portal-btn ghost" href="/chat-familiar/">
+    <i class="fa-solid fa-comments"></i> Hablar con el equipo
+  </a>
+
+  <div id="dash-alerta" class="portal-alert warning" hidden></div>
+
+  <div class="dash-kpi-grid">
+    <div class="dash-kpi">
+      <span class="dash-kpi-icon" style="background:#ffe9e9;color:#d63031;"><i class="fa-solid fa-heart-pulse"></i></span>
+      <div><small>BPM actual</small><strong id="bpm-actual">--</strong></div>
+    </div>
+    <div class="dash-kpi">
+      <span class="dash-kpi-icon" style="background:#e8f0ff;color:#2563eb;"><i class="fa-solid fa-lungs"></i></span>
+      <div><small>SpO₂</small><strong id="spo2-actual">--</strong></div>
+    </div>
+    <div class="dash-kpi">
+      <span class="dash-kpi-icon" style="background:#e8faf3;color:#047857;"><i class="fa-solid fa-chart-line"></i></span>
+      <div><small>Promedio</small><strong id="bpm-promedio">--</strong></div>
+    </div>
+    <div class="dash-kpi">
+      <span class="dash-kpi-icon" style="background:#fff7e6;color:#b45309;"><i class="fa-solid fa-wave-square"></i></span>
+      <div><small>Rango</small><strong id="bpm-rango">--</strong></div>
+    </div>
+  </div>
+
+  <div class="portal-grid-2" style="margin-top:20px;">
+    <section class="portal-card">
+      <div class="portal-card-header">
+        <h2><i class="fa-solid fa-chart-line"></i> Ritmo cardíaco</h2>
+        <span class="badge badge-pendiente" id="bpm-lecturas">0 lecturas</span>
+      </div>
+      <div class="dash-chart-wrap">
+        <canvas id="grafico-bpm"></canvas>
+      </div>
+      <small style="color:var(--text-muted);font-size:11px;" id="bpm-actualizado">Sin datos recientes</small>
+    </section>
+
+    <section class="portal-card">
+      <div class="portal-card-header">
+        <h2><i class="fa-solid fa-location-dot"></i> Ubicación</h2>
+        <span class="badge badge-pendiente" id="geo-estado">Esperando datos</span>
+      </div>
+      <div id="mapa-paciente" class="dash-mapa"></div>
+      <small style="color:var(--text-muted);font-size:11px;" id="geo-info">Sin ubicaciones registradas.</small>
+    </section>
+  </div>
+
+  <section class="portal-card" style="margin-top:20px;">
+    <div class="portal-card-header">
+      <h2><i class="fa-solid fa-circle-info"></i> Resumen del paciente</h2>
+    </div>
+    <div class="dash-resumen">
+      <div><span>Paciente</span><strong id="dash-paciente">—</strong></div>
+      <div><span>RUN</span><strong id="dash-run">—</strong></div>
+      <div><span>Familiar / tutor</span><strong id="dash-familiar">—</strong></div>
+    </div>
+  </section>
+</PortalLayout>
+
+<script>
+  import { initDashboardFamiliar } from './_dashboard-familiar';
+  initDashboardFamiliar();
+</script>

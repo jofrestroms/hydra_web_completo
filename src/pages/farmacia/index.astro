@@ -1,0 +1,62 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import './farmacia.css';
+---
+
+<PortalLayout
+  title="Panel de farmacia"
+  active="recetas"
+  roleLabel="Farmacia"
+  nombreInicial="Cargando..."
+  chatHref="/farmacia/"
+>
+  <button slot="actions" type="button" class="portal-btn outline" id="btn-actualizar-farmacia">
+    <i class="fa-solid fa-rotate"></i> Actualizar
+  </button>
+
+  <div id="farmacia-alerta" class="portal-alert" hidden></div>
+
+  <div class="farm-stats">
+    <div class="farm-stat"><span class="farm-stat-icon pending"><i class="fa-solid fa-clock"></i></span><div><small>Pendientes</small><strong id="stat-pendientes">0</strong></div></div>
+    <div class="farm-stat"><span class="farm-stat-icon ok"><i class="fa-solid fa-circle-check"></i></span><div><small>Entregadas</small><strong id="stat-entregadas">0</strong></div></div>
+    <div class="farm-stat"><span class="farm-stat-icon warn"><i class="fa-solid fa-triangle-exclamation"></i></span><div><small>Incompletas</small><strong id="stat-incompletas">0</strong></div></div>
+    <div class="farm-stat"><span class="farm-stat-icon bad"><i class="fa-solid fa-ban"></i></span><div><small>Rechazadas</small><strong id="stat-rechazadas">0</strong></div></div>
+  </div>
+
+  <section class="portal-card">
+    <div class="portal-card-header">
+      <h2><i class="fa-solid fa-prescription-bottle-medical"></i> Recetas emitidas</h2>
+    </div>
+
+    <div class="farm-tabs" id="farm-tabs">
+      <button type="button" class="farm-tab active" data-filtro="TODAS">Todas</button>
+      <button type="button" class="farm-tab" data-filtro="PENDIENTE">Pendientes</button>
+      <button type="button" class="farm-tab" data-filtro="ENTREGADO">Entregadas</button>
+      <button type="button" class="farm-tab" data-filtro="ENTREGADO_INCOMPLETO">Incompletas</button>
+      <button type="button" class="farm-tab" data-filtro="RECHAZADO">Rechazadas</button>
+    </div>
+
+    <div id="farmacia-lista" class="farm-lista">
+      <div class="portal-empty">Cargando recetas...</div>
+    </div>
+  </section>
+</PortalLayout>
+
+<dialog id="modal-motivo" class="farm-modal">
+  <form method="dialog" class="farm-modal-card" id="form-motivo">
+    <h2 id="modal-titulo">Confirmar estado</h2>
+    <p id="modal-descripcion">Indica el motivo.</p>
+    <label for="modal-motivo-texto">Motivo</label>
+    <textarea id="modal-motivo-texto" class="portal-textarea" placeholder="Escribe el motivo..."></textarea>
+    <p class="farm-modal-error" id="modal-error" hidden></p>
+    <div class="farm-modal-acciones">
+      <button type="button" class="portal-btn outline" id="modal-cancelar">Cancelar</button>
+      <button type="submit" class="portal-btn" id="modal-confirmar">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  import { initFarmacia } from './_farmacia';
+  initFarmacia();
+</script>

@@ -1,0 +1,69 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import '../../styles/chat.css';
+---
+
+<PortalLayout
+  title="Mensajes"
+  active="chats"
+  roleLabel="Paciente"
+  nombreInicial="Cargando..."
+  chatHref="/chat-paciente/"
+>
+  <div class="portal-card chat-layout">
+    <aside class="chat-contactos">
+      <h2>Equipo de salud</h2>
+      <div id="chat-contactos" class="portal-list">
+        <div class="portal-empty">Cargando contactos...</div>
+      </div>
+    </aside>
+
+    <section class="chat-panel">
+      <div id="chat-vacio" class="chat-vacio">
+        <div>
+          <i class="fa-solid fa-comments" style="font-size:36px;color:var(--secondary);display:block;margin-bottom:10px;"></i>
+          Elige a un médico o cuidador para comenzar a conversar.
+        </div>
+      </div>
+
+      <div id="chat-conversacion" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <header class="chat-panel-header">
+          <i class="fa-solid fa-user-doctor" style="color:var(--primary);"></i>
+          <div>
+            <strong id="chat-contacto-nombre">—</strong>
+            <small id="chat-contacto-rol">—</small>
+          </div>
+        </header>
+
+        <div id="chat-mensajes" class="chat-mensajes"></div>
+
+        <div class="chat-preview" id="chat-preview" hidden>
+          <img id="chat-preview-img" alt="Vista previa" />
+          <button type="button" id="btn-quitar-adjunto" title="Quitar foto">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form class="chat-form" id="chat-form">
+          <button type="button" class="chat-icon-btn" id="btn-adjunto" title="Adjuntar foto">
+            <i class="fa-solid fa-camera"></i>
+          </button>
+          <input type="file" id="input-adjunto" accept="image/*" hidden />
+          <input type="text" class="portal-input" id="chat-texto" placeholder="Escribe un mensaje..." autocomplete="off" />
+          <button type="submit" class="chat-send-btn" id="btn-enviar" title="Enviar">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <p style="font-size:11px;color:var(--text-muted);margin-top:10px;">
+    Paciente: <span id="chat-paciente-nombre">—</span>
+  </p>
+</PortalLayout>
+
+<script>
+  import { initChatPortal } from '../../Services/chatPortal';
+  initChatPortal('paciente');
+</script>

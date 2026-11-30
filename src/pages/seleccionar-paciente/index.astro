@@ -1,0 +1,33 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import './seleccionar.css';
+---
+
+<PortalLayout
+  title="Seleccionar paciente"
+  active="cambiar"
+  roleLabel="Familiar"
+  nombreInicial="Cargando..."
+  chatHref="/chat-familiar/"
+  showCambiar
+>
+  <section class="portal-card">
+    <div class="portal-card-header">
+      <h2><i class="fa-solid fa-users"></i> Pacientes a cargo</h2>
+    </div>
+    <p style="margin-top:-6px;color:var(--text-muted);font-size:13px;">
+      Elige el paciente que quieres monitorear. Podrás cambiar de paciente cuando quieras.
+    </p>
+    <div class="portal-field" style="margin-top:14px;">
+      <input type="search" class="portal-input" id="buscar-paciente" placeholder="Buscar por nombre o RUN..." />
+    </div>
+    <div class="seleccion-grid" id="lista-pacientes">
+      <div class="portal-empty">Cargando pacientes...</div>
+    </div>
+  </section>
+</PortalLayout>
+
+<script>
+  import { initSeleccionarPaciente } from './_seleccionar';
+  initSeleccionarPaciente();
+</script>

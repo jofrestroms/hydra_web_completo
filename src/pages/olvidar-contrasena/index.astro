@@ -1,0 +1,79 @@
+---
+import '../../styles/global.css';
+import '../login/login.css';
+import './olvidar.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Hydra | Recuperar contraseña</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body>
+    <div id="login-view">
+      <div class="login-container recuperar-container">
+        <i class="fa-solid fa-key login-user-icon"></i>
+        <h1>Recuperar contraseña</h1>
+        <p id="recuperar-subtitulo">Ingresa tu RUT para buscar tu cuenta</p>
+
+        <div id="recuperar-alerta" class="login-error" hidden></div>
+        <div id="recuperar-exito" class="portal-alert success" hidden></div>
+
+        <section id="paso-1">
+          <div class="input-group">
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-id-card"></i>
+              <input type="text" id="recuperar-rut" placeholder="12.345.678-9" autocomplete="username" />
+            </div>
+          </div>
+          <button type="button" class="btn-login" id="btn-buscar">
+            Continuar <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </section>
+
+        <section id="paso-2" hidden>
+          <div class="input-group">
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-phone"></i>
+              <input type="tel" id="recuperar-telefono" placeholder="9 1234 5678" autocomplete="tel" />
+            </div>
+          </div>
+          <button type="button" class="btn-login" id="btn-verificar">
+            Verificar <i class="fa-solid fa-shield-halved"></i>
+          </button>
+        </section>
+
+        <section id="paso-3" hidden>
+          <div class="input-group">
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="recuperar-password" placeholder="Nueva contraseña (mínimo 6)" autocomplete="new-password" />
+            </div>
+          </div>
+          <div class="input-group">
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="recuperar-password2" placeholder="Confirma tu nueva contraseña" autocomplete="new-password" />
+            </div>
+          </div>
+          <button type="button" class="btn-login" id="btn-guardar">
+            Guardar contraseña <i class="fa-solid fa-check"></i>
+          </button>
+        </section>
+
+        <a href="/login/" class="login-link">
+          <i class="fa-solid fa-arrow-left"></i> Volver al inicio de sesión
+        </a>
+      </div>
+    </div>
+
+    <script>
+      import { initOlvidarContrasena } from './_olvidar';
+      initOlvidarContrasena();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import '../styles/portal.css';
+
+interface Props {
+  title: string;
+  active?: string;
+  roleLabel?: string;
+  nombreInicial?: string;
+  subtituloInicial?: string;
+  chatHref?: string;
+  showDashboard?: boolean;
+  showCambiar?: boolean;
+}
+
+const {
+  title,
+  active = '',
+  roleLabel = 'Paciente',
+  nombreInicial = 'Cargando...',
+  subtituloInicial = '',
+  chatHref = '/chat-paciente/',
+  showDashboard = false,
+  showCambiar = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Hydra | {title}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body class="portal-body">
+    <div class="portal-shell">
+      <aside class="portal-sidebar">
+        <div>
+          <div class="portal-logo">HYDRA</div>
+          <div class="portal-user">
+            <span class="portal-role" id="portal-role">{roleLabel}</span>
+            <strong id="portal-nombre">{nombreInicial}</strong>
+            <small id="portal-subtitulo">{subtituloInicial}</small>
+          </div>
+
+          <nav class="portal-nav">
+            {roleLabel === 'Farmacia' ? (
+              <a href="/farmacia/" class:list={['portal-nav-item', active === 'recetas' && 'active']}>
+                <i class="fa-solid fa-prescription-bottle-medical"></i> Recetas
+              </a>
+            ) : (
+              <>
+                <a href="/perfil/" class:list={['portal-nav-item', active === 'perfil' && 'active']}>
+                  <i class="fa-solid fa-user"></i> Mi perfil
+                </a>
+                <a href={chatHref} class:list={['portal-nav-item', active === 'chats' && 'active']}>
+                  <i class="fa-solid fa-comments"></i> Mensajes
+                </a>
+                <a href="/perfil/#recetas" class:list={['portal-nav-item', active === 'recetas' && 'active']}>
+                  <i class="fa-solid fa-file-prescription"></i> Mis recetas
+                </a>
+                {showDashboard && (
+                  <a href="/dashboard-familiar/" class:list={['portal-nav-item', active === 'dashboard' && 'active']}>
+                    <i class="fa-solid fa-heart-pulse"></i> Dashboard
+                  </a>
+                )}
+                {showCambiar && (
+                  <a href="/seleccionar-paciente/" class:list={['portal-nav-item', active === 'cambiar' && 'active']}>
+                    <i class="fa-solid fa-right-left"></i> Cambiar paciente
+                  </a>
+                )}
+              </>
+            )}
+          </nav>
+        </div>
+
+        <button type="button" class="portal-logout" id="btn-logout">
+          <i class="fa-solid fa-power-off"></i> Cerrar sesión
+        </button>
+      </aside>
+
+      <main class="portal-main">
+        <header class="portal-header">
+          <div>
+            <h1>{title}</h1>
+            <p>Portal Hydra Salud</p>
+          </div>
+          <div class="portal-actions">
+            <slot name="actions" />
+          </div>
+        </header>
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      import { logout } from '../Services/auth';
+      document.getElementById('btn-logout')?.addEventListener('click', () => logout());
+    </script>
+  </body>
+</html>
