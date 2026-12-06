@@ -16,6 +16,42 @@ import './farmacia.css';
 
   <div id="farmacia-alerta" class="portal-alert" hidden></div>
 
+  <section class="portal-card farm-scan-card">
+    <div class="portal-card-header">
+      <h2><i class="fa-solid fa-qrcode"></i> Escanear o buscar receta</h2>
+    </div>
+    <p class="farm-scan-help">Escanea el QR de la receta o pega el enlace/token para abrirla. Debes tener sesión de farmacia iniciada.</p>
+    <div class="farm-scan-grid">
+      <div class="farm-scan-camera">
+        <div class="farm-video-wrap">
+          <video id="qr-video" class="farm-video" autoplay muted playsinline></video>
+          <div id="qr-video-placeholder" class="farm-video-placeholder">
+            <i class="fa-solid fa-camera"></i>
+            <span>Cámara apagada</span>
+          </div>
+        </div>
+        <div class="farm-scan-actions">
+          <button type="button" class="portal-btn" id="btn-iniciar-scan">
+            <i class="fa-solid fa-camera"></i> Iniciar escaneo
+          </button>
+          <button type="button" class="portal-btn outline" id="btn-detener-scan" hidden>
+            <i class="fa-solid fa-stop"></i> Detener
+          </button>
+        </div>
+        <p id="qr-scan-estado" class="farm-scan-estado">Listo para escanear.</p>
+      </div>
+      <div class="farm-scan-manual">
+        <label for="qr-manual-input" class="farm-label">Código o enlace de receta</label>
+        <textarea id="qr-manual-input" class="portal-textarea farm-manual-input" placeholder="Pega aquí el enlace del QR o el token de la receta"></textarea>
+        <div class="farm-scan-actions">
+          <button type="button" class="portal-btn" id="btn-buscar-receta">
+            <i class="fa-solid fa-magnifying-glass"></i> Abrir receta
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="farm-stats">
     <div class="farm-stat"><span class="farm-stat-icon pending"><i class="fa-solid fa-clock"></i></span><div><small>Pendientes</small><strong id="stat-pendientes">0</strong></div></div>
     <div class="farm-stat"><span class="farm-stat-icon ok"><i class="fa-solid fa-circle-check"></i></span><div><small>Entregadas</small><strong id="stat-entregadas">0</strong></div></div>

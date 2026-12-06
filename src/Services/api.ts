@@ -36,6 +36,12 @@ export interface EmpleadoFarmacia {
   farmaciasIdFarmacias?: number | null;
 }
 
+export interface Farmacia {
+  idFarmacias: number;
+  nombre: string;
+  direccion?: string | null;
+}
+
 export interface Familiar {
   run?: string | null;
   nombre?: string;
@@ -281,6 +287,30 @@ export function deleteEmpleado(runCifrado: string): Promise<void> {
 
 export function getEmpleadosFarmacia(): Promise<EmpleadoFarmacia[]> {
   return request<EmpleadoFarmacia[]>(`${API_URL}/empleados-farmacia`);
+}
+
+export function postEmpleadoFarmacia(data: Partial<EmpleadoFarmacia>): Promise<EmpleadoFarmacia> {
+  return request<EmpleadoFarmacia>(`${API_URL}/empleados-farmacia`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateEmpleadoFarmacia(runCifrado: string, data: Partial<EmpleadoFarmacia>): Promise<EmpleadoFarmacia> {
+  return request<EmpleadoFarmacia>(`${API_URL}/empleados-farmacia/${encodeURIComponent(runCifrado)}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteEmpleadoFarmacia(runCifrado: string): Promise<void> {
+  return request<void>(`${API_URL}/empleados-farmacia/${encodeURIComponent(runCifrado)}`, {
+    method: 'DELETE',
+  });
+}
+
+export function getFarmacias(): Promise<Farmacia[]> {
+  return request<Farmacia[]>(`${API_URL}/farmacias`);
 }
 
 // ── Documentos y foto (microservicio de seguridad) ──────────────────────

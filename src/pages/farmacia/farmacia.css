@@ -195,6 +195,23 @@
   .farm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+.farm-scan-help { margin: 0 0 14px; color: var(--text-muted); font-size: 13px; }
+.farm-scan-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.farm-video-wrap { position: relative; background: #0f172a; border-radius: 16px; overflow: hidden; min-height: 260px; border: 1px solid #e6e8f0; }
+.farm-video { width: 100%; height: 260px; object-fit: cover; display: block; background: #0f172a; }
+.farm-video-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #cbd5e1; font-size: 14px; }
+.farm-video-placeholder[hidden] { display: none !important; }
+.farm-video-placeholder i { font-size: 28px; }
+.farm-scan-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.farm-scan-estado { margin: 10px 0 0; font-size: 12px; color: var(--text-muted); }
+.farm-label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 8px; color: #556; }
+.farm-manual-input { min-height: 140px; }
+
+@media (max-width: 900px) {
+  .farm-scan-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 520px) {
   .farm-stats { grid-template-columns: 1fr; }
+  .farm-video, .farm-video-wrap { min-height: 220px; height: 220px; }
 }

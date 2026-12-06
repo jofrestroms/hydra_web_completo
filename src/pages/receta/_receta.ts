@@ -1,4 +1,7 @@
-import { getRecetaPorToken, type RecetaEmitida } from '../../Services/api';
+import { cambiarEstadoReceta, getRecetaPorToken, type RecetaEmitida } from '../../Services/api';
+import { getCurrentRole, getFarmaciaSesion, getSesionPortal, safeNextPath } from '../../Services/auth';
+
+type EstadoAccion = 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO';
 
 const ESTADOS: Record<string, { label: string; clase: string }> = {
   PENDIENTE: { label: 'Pendiente de entrega', clase: 'pendiente' },
@@ -7,6 +10,9 @@ const ESTADOS: Record<string, { label: string; clase: string }> = {
   ENTREGADO_INCOMPLETO: { label: 'Entregada incompleta', clase: 'incompleto' },
   RECHAZADO: { label: 'Rechazada', clase: 'rechazado' },
 };
+
+let recetaActual: RecetaEmitida | null = null;
+let accionPendiente: EstadoAccion | null = null;
 
 function setTexto(id: string, valor: unknown): void {
   const el = document.getElementById(id);
@@ -20,15 +26,33 @@ function formatoFecha(valor?: string | null): string {
   return fecha.toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
+function haySesion(): boolean {
+  return !!(getFarmaciaSesion() || getSesionPortal() || getCurrentRole());
+}
+
+function esFarmacia(): boolean {
+  return !!getFarmaciaSesion();
+}
+
 export function initRecetaViewer(): void {
   document.addEventListener('DOMContentLoaded', () => {
-    const token = new URLSearchParams(window.location.search).get('token') || '';
+    const params = new URLSearchParams(window.location.search);
+    const token = (params.get('token') || '').trim();
+    const actual = `${window.location.pathname}${window.location.search}`;
+    const next = safeNextPath(actual) ?? '/receta/';
+
+    if (!haySesion()) {
+      window.location.href = `/login/?next=${encodeURIComponent(next)}`;
+      return;
+    }
+
     if (!token) {
       mostrarError('Falta el código de la receta en el enlace.');
       return;
     }
 
     document.getElementById('rx-imprimir')?.addEventListener('click', () => window.print());
+    configurarAccionesFarmacia();
     void cargar(token);
   });
 
@@ -73,10 +97,11 @@ export function initRecetaViewer(): void {
 
   function renderReceta(receta: RecetaEmitida): void {
     ocultarTodo();
+    recetaActual = receta;
     const estado = ESTADOS[receta.estado] ?? { label: receta.estado, clase: 'pendiente' };
 
     setTexto('rx-paciente', receta.pacienteNombre || 'Paciente');
-    setTexto('rx-cedula', `Código de verificación: ${receta.token}`);
+    setTexto('rx-cedula', `C?digo de verificaci?n: ${receta.token}`);
     setTexto('rx-medico', receta.medicoNombre || 'Profesional de salud');
     setTexto('rx-fecha', formatoFecha(receta.creadoEn));
     setTexto('rx-token', receta.token);
@@ -107,17 +132,13 @@ export function initRecetaViewer(): void {
       }
     }
 
-    if (receta.indicaciones) {
-      setTexto('rx-indicaciones', receta.indicaciones);
-      const seccion = document.getElementById('rx-indicaciones-seccion');
-      if (seccion) seccion.hidden = false;
-    }
+    const indSeccion = document.getElementById('rx-indicaciones-seccion');
+    if (indSeccion) indSeccion.hidden = !receta.indicaciones;
+    if (receta.indicaciones) setTexto('rx-indicaciones', receta.indicaciones);
 
-    if (receta.estado === 'ENTREGADO_INCOMPLETO' && receta.motivo) {
-      setTexto('rx-motivo', receta.motivo);
-      const wrap = document.getElementById('rx-motivo-wrap');
-      if (wrap) wrap.hidden = false;
-    }
+    const motivoWrap = document.getElementById('rx-motivo-wrap');
+    if (motivoWrap) motivoWrap.hidden = !(receta.estado === 'ENTREGADO_INCOMPLETO' && receta.motivo);
+    if (receta.estado === 'ENTREGADO_INCOMPLETO' && receta.motivo) setTexto('rx-motivo', receta.motivo);
 
     const pdf = document.getElementById('rx-pdf') as HTMLAnchorElement | null;
     if (pdf) {
@@ -129,11 +150,122 @@ export function initRecetaViewer(): void {
       }
     }
 
+    renderAccionesFarmacia(receta);
+
     const recetaEl = document.getElementById('rx-receta');
     if (recetaEl) recetaEl.hidden = false;
     document.title = `Hydra | Receta de ${receta.pacienteNombre || 'paciente'}`;
 
     void generarQr(receta.token);
+  }
+
+  function renderAccionesFarmacia(receta: RecetaEmitida): void {
+    const bloque = document.getElementById('rx-farmacia-acciones');
+    if (!bloque) return;
+    if (!esFarmacia()) {
+      bloque.hidden = true;
+      return;
+    }
+    bloque.hidden = false;
+    const procesada = receta.estado !== 'PENDIENTE' && receta.estado !== 'APROBADO';
+    setTexto('rx-farmacia-estado', procesada
+      ? `Esta receta ya fue gestionada (${ESTADOS[receta.estado]?.label ?? receta.estado}).`
+      : 'Escanea o revisa la receta y marca su estado de entrega.');
+    for (const id of ['rx-btn-entregado', 'rx-btn-incompleto', 'rx-btn-rechazado']) {
+      const btn = document.getElementById(id) as HTMLButtonElement | null;
+      if (btn) btn.disabled = procesada;
+    }
+    ocultarMsgAccion();
+  }
+
+  function configurarAccionesFarmacia(): void {
+    document.getElementById('rx-btn-entregado')?.addEventListener('click', () => {
+      if (recetaActual) void aplicarEstado(recetaActual, 'ENTREGADO', '');
+    });
+    document.getElementById('rx-btn-incompleto')?.addEventListener('click', () => abrirModal('ENTREGADO_INCOMPLETO'));
+    document.getElementById('rx-btn-rechazado')?.addEventListener('click', () => abrirModal('RECHAZADO'));
+    document.getElementById('rx-modal-cancelar')?.addEventListener('click', cerrarModal);
+    document.getElementById('rx-modal-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void confirmarModal();
+    });
+  }
+
+  function abrirModal(estado: EstadoAccion): void {
+    accionPendiente = estado;
+    const modal = document.getElementById('rx-modal') as HTMLDialogElement | null;
+    const titulo = document.getElementById('rx-modal-titulo');
+    const desc = document.getElementById('rx-modal-desc');
+    const motivo = document.getElementById('rx-modal-motivo') as HTMLTextAreaElement | null;
+    const error = document.getElementById('rx-modal-error');
+    if (titulo) titulo.textContent = estado === 'RECHAZADO' ? 'Rechazar receta' : 'Entrega incompleta';
+    if (desc) desc.textContent = estado === 'RECHAZADO'
+      ? 'Indica el motivo del rechazo. El QR quedar? bloqueado para el paciente.'
+      : 'Indica qu? falt? o por qu? la entrega fue incompleta.';
+    if (motivo) motivo.value = '';
+    if (error) error.hidden = true;
+    modal?.showModal();
+  }
+
+  function cerrarModal(): void {
+    (document.getElementById('rx-modal') as HTMLDialogElement | null)?.close();
+    accionPendiente = null;
+  }
+
+  async function confirmarModal(): Promise<void> {
+    if (!recetaActual || !accionPendiente) return;
+    const motivo = (document.getElementById('rx-modal-motivo') as HTMLTextAreaElement | null)?.value.trim() ?? '';
+    const error = document.getElementById('rx-modal-error');
+    if (!motivo) {
+      if (error) {
+        error.textContent = accionPendiente === 'RECHAZADO'
+          ? 'El motivo es obligatorio para rechazar la receta.'
+          : 'El motivo es obligatorio para la entrega incompleta.';
+        error.hidden = false;
+      }
+      return;
+    }
+    const estado = accionPendiente;
+    cerrarModal();
+    await aplicarEstado(recetaActual, estado, motivo);
+  }
+
+  async function aplicarEstado(receta: RecetaEmitida, estado: EstadoAccion, motivo: string): Promise<void> {
+    const sesion = getFarmaciaSesion();
+    if (!sesion) return;
+    const autorizador = `${sesion.nombre} ${sesion.apellidoPaterno}`.trim() || sesion.correo;
+    const botones = ['rx-btn-entregado', 'rx-btn-incompleto', 'rx-btn-rechazado']
+      .map((id) => document.getElementById(id) as HTMLButtonElement | null)
+      .filter(Boolean) as HTMLButtonElement[];
+    botones.forEach((b) => { b.disabled = true; });
+    ocultarMsgAccion();
+    try {
+      await cambiarEstadoReceta(receta.id, estado, motivo, autorizador);
+      mostrarMsgAccion(
+        estado === 'ENTREGADO' ? 'Receta marcada como entregada.' :
+        estado === 'ENTREGADO_INCOMPLETO' ? 'Receta marcada como entregada incompleta.' :
+        'Receta rechazada. El QR fue bloqueado.',
+        estado === 'RECHAZADO' ? 'warning' : 'success'
+      );
+      await cargar(receta.token);
+    } catch (error) {
+      console.error(error);
+      mostrarMsgAccion(error instanceof Error ? error.message : 'No se pudo actualizar la receta.', 'error');
+      botones.forEach((b) => { b.disabled = false; });
+    }
+  }
+
+  function mostrarMsgAccion(mensaje: string, tipo: 'success' | 'error' | 'warning'): void {
+    const el = document.getElementById('rx-accion-msg');
+    if (!el) return;
+    el.className = `rx-accion-msg ${tipo}`;
+    el.textContent = mensaje;
+    el.hidden = false;
+  }
+
+  function ocultarMsgAccion(): void {
+    const el = document.getElementById('rx-accion-msg');
+    if (el) el.hidden = true;
   }
 
   async function generarQr(token: string): Promise<void> {

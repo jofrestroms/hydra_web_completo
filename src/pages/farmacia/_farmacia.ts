@@ -17,6 +17,10 @@ let recetas: RecetaEmitida[] = [];
 let filtro: Filtro = 'TODAS';
 let sesion: FarmaciaSesion | null = null;
 let accionPendiente: { id: number; estado: EstadoAccion } | null = null;
+let scanStream: MediaStream | null = null;
+let scanFrame: number | null = null;
+let scanActivo = false;
+let ultimoTokenEscaneado = '';
 
 function escaparHtml(valor: unknown): string {
   return String(valor ?? '')
@@ -47,6 +51,24 @@ function ocultarAlerta(): void {
   if (alerta) alerta.hidden = true;
 }
 
+function extraerTokenReceta(valor: string): string | null {
+  const texto = valor.trim();
+  if (!texto) return null;
+  try {
+    const url = new URL(texto, window.location.origin);
+    const token = url.searchParams.get('token');
+    if (token && token.trim()) return token.trim();
+  } catch {
+    // no es URL
+  }
+  const match = texto.match(/[?&]token=([^&#\s]+)/i);
+  if (match?.[1]) {
+    try { return decodeURIComponent(match[1]).trim(); } catch { return match[1].trim(); }
+  }
+  if (/^[A-Za-z0-9._-]{8,}$/.test(texto)) return texto;
+  return null;
+}
+
 export function initFarmacia(): void {
   document.addEventListener('DOMContentLoaded', () => {
     sesion = requireFarmacia();
@@ -70,6 +92,15 @@ export function initFarmacia(): void {
     });
 
     document.getElementById('btn-actualizar-farmacia')?.addEventListener('click', () => void cargarRecetas());
+    document.getElementById('btn-iniciar-scan')?.addEventListener('click', () => void iniciarEscaneo());
+    document.getElementById('btn-detener-scan')?.addEventListener('click', detenerEscaneo);
+    document.getElementById('btn-buscar-receta')?.addEventListener('click', abrirRecetaManual);
+    document.getElementById('qr-manual-input')?.addEventListener('keydown', (event) => {
+      if ((event as KeyboardEvent).key === 'Enter' && (event.ctrlKey || (event as KeyboardEvent).metaKey)) {
+        event.preventDefault();
+        abrirRecetaManual();
+      }
+    });
     document.getElementById('modal-cancelar')?.addEventListener('click', cerrarModal);
     document.getElementById('form-motivo')?.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -77,6 +108,7 @@ export function initFarmacia(): void {
     });
     document.getElementById('farmacia-lista')?.addEventListener('click', manejarAccionLista);
 
+    window.addEventListener('beforeunload', detenerEscaneo);
     void cargarRecetas();
   });
 
@@ -255,5 +287,118 @@ export function initFarmacia(): void {
   function setTexto(id: string, valor: unknown): void {
     const el = document.getElementById(id);
     if (el) el.textContent = String(valor ?? '');
+  }
+
+  function setScanEstado(mensaje: string): void {
+    setTexto('qr-scan-estado', mensaje);
+  }
+
+  function abrirRecetaManual(): void {
+    const input = document.getElementById('qr-manual-input') as HTMLTextAreaElement | null;
+    const token = extraerTokenReceta(input?.value ?? '');
+    if (!token) {
+      mostrarAlerta('Ingresa un token válido o un enlace de receta con token.', 'error');
+      return;
+    }
+    navegarAReceta(token);
+  }
+
+  function navegarAReceta(token: string): void {
+    detenerEscaneo();
+    window.location.href = `/receta/?token=${encodeURIComponent(token)}`;
+  }
+
+  async function iniciarEscaneo(): Promise<void> {
+    ocultarAlerta();
+    const video = document.getElementById('qr-video') as HTMLVideoElement | null;
+    const placeholder = document.getElementById('qr-video-placeholder') as HTMLElement | null;
+    const btnIniciar = document.getElementById('btn-iniciar-scan') as HTMLButtonElement | null;
+    const btnDetener = document.getElementById('btn-detener-scan') as HTMLButtonElement | null;
+    if (!video) return;
+
+    const BarcodeDetectorCtor = (window as any).BarcodeDetector;
+    if (!BarcodeDetectorCtor) {
+      setScanEstado('Este navegador no soporta escaneo de cámara aquí. Usa la búsqueda manual.');
+      mostrarAlerta('Escaneo por cámara no disponible en este navegador. Pega el enlace/token manualmente.', 'warning');
+      return;
+    }
+
+    try {
+      detenerEscaneo();
+      scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      video.srcObject = scanStream;
+      await video.play();
+      scanActivo = true;
+      ultimoTokenEscaneado = '';
+      if (placeholder) placeholder.hidden = true;
+      if (btnIniciar) btnIniciar.hidden = true;
+      if (btnDetener) btnDetener.hidden = false;
+      setScanEstado('Cámara activa. Apunta al QR de la receta.');
+      void leerFrames(video, BarcodeDetectorCtor);
+    } catch (error) {
+      console.error(error);
+      detenerEscaneo();
+      setScanEstado('No se pudo iniciar la cámara. Revisa permisos o usa búsqueda manual.');
+      mostrarAlerta('No se pudo acceder a la cámara. Puedes pegar el token o enlace manualmente.', 'error');
+    }
+  }
+
+  async function leerFrames(video: HTMLVideoElement, BarcodeDetectorCtor: any): Promise<void> {
+    let detector: any;
+    try {
+      detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+    } catch {
+      try {
+        detector = new BarcodeDetectorCtor();
+      } catch {
+        setScanEstado('No se pudo iniciar el detector QR. Usa búsqueda manual.');
+        detenerEscaneo();
+        return;
+      }
+    }
+
+    const tick = async () => {
+      if (!scanActivo) return;
+      try {
+        if (video.readyState >= 2) {
+          const codes = await detector.detect(video);
+          const raw = codes?.[0]?.rawValue ? String(codes[0].rawValue) : '';
+          const token = extraerTokenReceta(raw);
+          if (token && token !== ultimoTokenEscaneado) {
+            ultimoTokenEscaneado = token;
+            setScanEstado('QR detectado. Abriendo receta...');
+            navegarAReceta(token);
+            return;
+          }
+        }
+      } catch {
+        // ignorar frames inválidos
+      }
+      scanFrame = window.requestAnimationFrame(() => { void tick(); });
+    };
+    scanFrame = window.requestAnimationFrame(() => { void tick(); });
+  }
+
+  function detenerEscaneo(): void {
+    scanActivo = false;
+    if (scanFrame !== null) {
+      window.cancelAnimationFrame(scanFrame);
+      scanFrame = null;
+    }
+    const video = document.getElementById('qr-video') as HTMLVideoElement | null;
+    if (video) {
+      video.pause();
+      video.srcObject = null;
+    }
+    if (scanStream) {
+      scanStream.getTracks().forEach((t) => t.stop());
+      scanStream = null;
+    }
+    const placeholder = document.getElementById('qr-video-placeholder') as HTMLElement | null;
+    const btnIniciar = document.getElementById('btn-iniciar-scan') as HTMLButtonElement | null;
+    const btnDetener = document.getElementById('btn-detener-scan') as HTMLButtonElement | null;
+    if (placeholder) placeholder.hidden = false;
+    if (btnIniciar) btnIniciar.hidden = false;
+    if (btnDetener) btnDetener.hidden = true;
   }
 }

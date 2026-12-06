@@ -91,8 +91,39 @@ import './receta.css';
         <p class="rx-nota">
           Documento generado por Hydra Salud. La farmacia marca el estado de entrega al momento de dispensar.
         </p>
+
+        <section id="rx-farmacia-acciones" class="rx-farmacia" hidden>
+          <h2><i class="fa-solid fa-clipboard-check"></i> Gestión de farmacia</h2>
+          <p id="rx-farmacia-estado" class="rx-farmacia-estado"></p>
+          <div id="rx-accion-msg" class="rx-accion-msg" hidden></div>
+          <div class="rx-accion-botones">
+            <button type="button" class="rx-btn rx-btn-ok" id="rx-btn-entregado">
+              <i class="fa-solid fa-check"></i> Entregado
+            </button>
+            <button type="button" class="rx-btn rx-btn-warn" id="rx-btn-incompleto">
+              <i class="fa-solid fa-triangle-exclamation"></i> Entregado incompleto
+            </button>
+            <button type="button" class="rx-btn rx-btn-bad" id="rx-btn-rechazado">
+              <i class="fa-solid fa-xmark"></i> Rechazar
+            </button>
+          </div>
+        </section>
       </article>
     </main>
+
+    <dialog id="rx-modal" class="rx-modal">
+      <form method="dialog" class="rx-modal-card" id="rx-modal-form">
+        <h2 id="rx-modal-titulo">Confirmar estado</h2>
+        <p id="rx-modal-desc">Indica el motivo.</p>
+        <label for="rx-modal-motivo">Motivo</label>
+        <textarea id="rx-modal-motivo" class="rx-modal-textarea" placeholder="Escribe el motivo..."></textarea>
+        <p id="rx-modal-error" class="rx-modal-error" hidden></p>
+        <div class="rx-modal-acciones">
+          <button type="button" class="rx-btn outline" id="rx-modal-cancelar">Cancelar</button>
+          <button type="submit" class="rx-btn" id="rx-modal-confirmar">Confirmar</button>
+        </div>
+      </form>
+    </dialog>
 
     <script>
       import { initRecetaViewer } from './_receta';

@@ -445,6 +445,23 @@ export function rutaInicial(): string {
   return role ? rutaPorRol(role) : '/login/';
 }
 
+export function safeNextPath(next: string | null | undefined): string | null {
+  if (!next) return null;
+  const valor = next.trim();
+  if (!valor.startsWith('/') || valor.startsWith('//') || valor.includes('\\')) return null;
+  try {
+    const url = new URL(valor, window.location.origin);
+    if (url.origin !== window.location.origin) return null;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+export function rutaPostLogin(next?: string | null): string {
+  return safeNextPath(next) ?? rutaInicial();
+}
+
 export function requireRol(...roles: string[]): string | null {
   const role = getCurrentRole();
   if (!role) {

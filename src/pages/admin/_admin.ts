@@ -2,12 +2,17 @@ import { desencriptarDato, encriptarDato } from '../../Services/crypto';
 import {
   getPacientes,
   getEmpleados,
+  getEmpleadosFarmacia,
+  getFarmacias,
   postPaciente,
   postEmpleado,
+  postEmpleadoFarmacia,
   updatePaciente,
   updateEmpleado,
+  updateEmpleadoFarmacia,
   deletePaciente,
   deleteEmpleado,
+  deleteEmpleadoFarmacia,
   getCatalogoProtesis,
   getTiposProtesis,
   getClinicasProtesis,
@@ -17,6 +22,8 @@ import {
   type CatalogoOpcion,
   type CatalogoProtesis,
   type CatalogoProtesisPayload,
+  type EmpleadoFarmacia,
+  type Farmacia,
 } from '../../Services/api';
 import { requireRol } from '../../Services/auth';
 
@@ -24,12 +31,15 @@ export function initAdmin(): void {
   if (!requireRol('ADMIN')) return;
 
   let listaEmpleadosOriginal: any[] = [];
+  let listaEmpleadosFarmaciaOriginal: any[] = [];
   let listaPacientesOriginal: any[] = [];
   let listaProtesisOriginal: CatalogoProtesis[] = [];
   let opcionesTipos: CatalogoOpcion[] = [];
   let opcionesClinicas: CatalogoOpcion[] = [];
+  let farmaciasCache: Farmacia[] = [];
   let pacienteEditando: any = null;
   let empleadoEditando: any = null;
+  let empleadoFarmaciaEditando: EmpleadoFarmacia | null = null;
 
   function setValor(id: string, valor: unknown): void {
     const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
@@ -140,6 +150,92 @@ export function initAdmin(): void {
       else if (emp.rolIdRol === 4) { rol = 'Cuidador'; badgeClass = 'bg-secondary'; }
       const runCodificado = encodeURIComponent(emp.run || '');
       tbody.insertAdjacentHTML('beforeend', `<tr><td>${emp.rutLegible}</td><td>${emp.nombre || 'N/A'}</td><td>${apP} ${apM}</td><td><span class="badge ${badgeClass}">${rol}</span></td><td style="white-space: nowrap;"><button class="btn-action outline" onclick="window.abrirModalEditarEmpleado('${runCodificado}')"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-action danger" onclick="window.eliminarEmpleado('${runCodificado}')"><i class="fa-solid fa-trash"></i></button></td></tr>`);
+    });
+  }
+
+  async function obtenerFarmacias(): Promise<Farmacia[]> {
+    if (farmaciasCache.length > 0) return farmaciasCache;
+    try {
+      farmaciasCache = await getFarmacias();
+    } catch {
+      farmaciasCache = [];
+    }
+    return farmaciasCache;
+  }
+
+  async function llenarSelectFarmacias(id: string, valor?: number | null): Promise<void> {
+    const select = document.getElementById(id) as HTMLSelectElement | null;
+    if (!select) return;
+
+    const farmacias = await obtenerFarmacias();
+    select.innerHTML = '';
+
+    if (farmacias.length === 0) {
+      const opcion = document.createElement('option');
+      opcion.value = '';
+      opcion.textContent = 'Sin farmacias registradas';
+      select.appendChild(opcion);
+      return;
+    }
+
+    farmacias.forEach((farmacia) => {
+      const opcion = document.createElement('option');
+      opcion.value = String(farmacia.idFarmacias);
+      opcion.textContent = farmacia.nombre || `Farmacia ${farmacia.idFarmacias}`;
+      select.appendChild(opcion);
+    });
+
+    if (valor != null) select.value = String(valor);
+  }
+
+  async function cargarEmpleadosFarmaciaAdmin(): Promise<void> {
+    const tbody = document.getElementById('cuerpo-tabla-farmacia') as HTMLTableSectionElement | null;
+    if (!tbody) return;
+
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--primary);">Buscando empleados de farmacia... <i class="fa-solid fa-spinner fa-spin"></i></td></tr>';
+
+    try {
+      await obtenerFarmacias();
+      const cifrados = await getEmpleadosFarmacia();
+      listaEmpleadosFarmaciaOriginal = await Promise.all(cifrados.map(async (emp) => {
+        const [rut, correo] = await Promise.all([
+          desencriptarDato(emp.runEf),
+          desencriptarDato(emp.correo),
+        ]);
+        return {
+          ...emp,
+          rutLegible: limpiarValorDesencriptado(rut),
+          correoLegible: limpiarValorDesencriptado(correo),
+        };
+      }));
+      renderEmpleadosFarmacia();
+    } catch (error) {
+      console.error(error);
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--danger);">No se pudo conectar a la API de Empleados de Farmacia.</td></tr>';
+    }
+  }
+
+  function renderEmpleadosFarmacia(): void {
+    const tbody = document.getElementById('cuerpo-tabla-farmacia') as HTMLTableSectionElement | null;
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+
+    if (listaEmpleadosFarmaciaOriginal.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay empleados de farmacia registrados.</td></tr>';
+      return;
+    }
+
+    listaEmpleadosFarmaciaOriginal.forEach((emp: any) => {
+      const apellidos = `${emp.apellidoPaterno || ''} ${emp.apellidoMaterno || ''}`.trim();
+      const farmacia = farmaciasCache.find((f) => Number(f.idFarmacias) === Number(emp.farmaciasIdFarmacias));
+      const nombreFarmacia = farmacia?.nombre || (emp.farmaciasIdFarmacias ? `Farmacia ${emp.farmaciasIdFarmacias}` : 'Sin asignar');
+      const runCodificado = encodeURIComponent(emp.runEf || '');
+
+      tbody.insertAdjacentHTML(
+        'beforeend',
+        `<tr><td>${escapeHtml(emp.rutLegible || 'Sin registro')}</td><td>${escapeHtml(emp.nombre || 'Sin registro')}</td><td>${escapeHtml(apellidos || 'Sin registro')}</td><td>${escapeHtml(emp.correoLegible || 'Sin registro')}</td><td>${escapeHtml(nombreFarmacia)}</td><td style="white-space: nowrap;"><button class="btn-action outline" onclick="window.abrirModalEditarEmpleadoFarmacia('${runCodificado}')"><i class="fa-solid fa-pen"></i> Editar</button> <button class="btn-action danger" onclick="window.eliminarEmpleadoFarmacia('${runCodificado}')"><i class="fa-solid fa-trash"></i></button></td></tr>`
+      );
     });
   }
 
@@ -323,15 +419,17 @@ export function initAdmin(): void {
     }
   };
 
-  (window as any).cambiarDirectorio = function (tipo: 'pacientes' | 'empleados' | 'protesis'): void {
+  (window as any).cambiarDirectorio = function (tipo: 'pacientes' | 'empleados' | 'farmacia' | 'protesis'): void {
     const botones: Record<string, HTMLElement | null> = {
       pacientes: document.getElementById('btn-tab-pacientes'),
       empleados: document.getElementById('btn-tab-empleados'),
+      farmacia: document.getElementById('btn-tab-farmacia'),
       protesis: document.getElementById('btn-tab-protesis'),
     };
     const contenedores: Record<string, HTMLElement | null> = {
       pacientes: document.getElementById('contenedor-pacientes'),
       empleados: document.getElementById('contenedor-empleados'),
+      farmacia: document.getElementById('contenedor-farmacia'),
       protesis: document.getElementById('contenedor-protesis'),
     };
     const filtros: Record<string, HTMLElement | null> = {
@@ -353,21 +451,35 @@ export function initAdmin(): void {
 
     if (tipo === 'pacientes') cargarPacientesAdmin();
     else if (tipo === 'empleados') cargarEmpleadosAdmin();
+    else if (tipo === 'farmacia') cargarEmpleadosFarmaciaAdmin();
     else cargarProtesisAdmin();
   };
 
-  (window as any).abrirModalAgregar = function (tipo: 'paciente' | 'empleado' | 'protesis'): void {
+  (window as any).abrirModalAgregar = function (tipo: 'paciente' | 'empleado' | 'farmacia' | 'protesis'): void {
     if (tipo === 'protesis') {
       void (window as any).abrirModalProtesis();
       return;
     }
-    const modal = document.getElementById(tipo === 'paciente' ? 'modal-agregar-paciente' : 'modal-agregar-empleado') as HTMLElement;
+    if (tipo === 'farmacia') {
+      void llenarSelectFarmacias('nuevo-farm-farmacia');
+    }
+    const ids: Record<string, string> = {
+      paciente: 'modal-agregar-paciente',
+      empleado: 'modal-agregar-empleado',
+      farmacia: 'modal-agregar-farmacia',
+    };
+    const modal = document.getElementById(ids[tipo]) as HTMLElement | null;
     if (modal) modal.style.display = 'flex';
   };
 
-  (window as any).cerrarModalAgregar = function (tipo: 'paciente' | 'empleado' | 'protesis'): void {
-    const id = tipo === 'paciente' ? 'modal-agregar-paciente' : tipo === 'empleado' ? 'modal-agregar-empleado' : 'modal-protesis';
-    const modal = document.getElementById(id) as HTMLElement;
+  (window as any).cerrarModalAgregar = function (tipo: 'paciente' | 'empleado' | 'farmacia' | 'protesis'): void {
+    const ids: Record<string, string> = {
+      paciente: 'modal-agregar-paciente',
+      empleado: 'modal-agregar-empleado',
+      farmacia: 'modal-agregar-farmacia',
+      protesis: 'modal-protesis',
+    };
+    const modal = document.getElementById(ids[tipo]) as HTMLElement | null;
     if (modal) { modal.style.display = 'none'; const form = modal.querySelector('form'); if (form) form.reset(); }
   };
 
@@ -684,6 +796,181 @@ export function initAdmin(): void {
       cargarEmpleadosAdmin();
     } catch (error) {
       alert(`No se pudo eliminar el empleado. ${mensajeError(error)}`);
+    }
+  };
+
+  (window as any).abrirModalEditarEmpleadoFarmacia = async function (runCodificado: string): Promise<void> {
+    const run = decodeURIComponent(runCodificado);
+    const empleado = listaEmpleadosFarmaciaOriginal.find((e: any) => e.runEf === run);
+    if (!empleado) {
+      alert('No se encontró el empleado de farmacia seleccionado.');
+      return;
+    }
+
+    empleadoFarmaciaEditando = { ...empleado };
+
+    setValor('edit-farm-rut', empleado.rutLegible);
+    setValor('edit-farm-nombre', empleado.nombre);
+    setValor('edit-farm-apPaterno', empleado.apellidoPaterno);
+    setValor('edit-farm-apMaterno', empleado.apellidoMaterno);
+    setValor('edit-farm-correo', limpiarValorDesencriptado(await desencriptarDato(empleado.correo)));
+    setValor('edit-farm-password', '');
+
+    await llenarSelectFarmacias('edit-farm-farmacia', empleado.farmaciasIdFarmacias);
+
+    const modal = document.getElementById('modal-editar-farmacia') as HTMLElement | null;
+    if (modal) modal.style.display = 'flex';
+  };
+
+  (window as any).cerrarModalEditarEmpleadoFarmacia = function (): void {
+    const modal = document.getElementById('modal-editar-farmacia') as HTMLElement | null;
+    if (modal) {
+      modal.style.display = 'none';
+      const form = modal.querySelector('form') as HTMLFormElement | null;
+      if (form) form.reset();
+    }
+    empleadoFarmaciaEditando = null;
+  };
+
+  (window as any).guardarNuevoEmpleadoFarmacia = async function (): Promise<void> {
+    const getVal = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement).value.trim();
+    const rutInput = getVal('nuevo-farm-rut');
+    const nombreInput = getVal('nuevo-farm-nombre');
+    const apPaternoInput = getVal('nuevo-farm-apPaterno');
+    const apMaternoInput = getVal('nuevo-farm-apMaterno');
+    const correoInput = getVal('nuevo-farm-correo');
+    const passwordInput = getVal('nuevo-farm-password');
+    const farmaciaInput = getVal('nuevo-farm-farmacia');
+    const boton = document.getElementById('btn-guardar-farmacia') as HTMLButtonElement | null;
+
+    if (!rutInput || !nombreInput || !apPaternoInput || !apMaternoInput || !correoInput || !passwordInput) {
+      alert('Por favor, completa todos los campos del empleado de farmacia.');
+      return;
+    }
+
+    const farmaciaId = parseInt(farmaciaInput, 10);
+    if (!Number.isInteger(farmaciaId) || farmaciaId <= 0) {
+      alert('Selecciona una farmacia válida.');
+      return;
+    }
+
+    if (boton) {
+      boton.disabled = true;
+      boton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+    }
+
+    try {
+      const [rutE, correoE, passwordE] = await Promise.all([
+        encriptarDato(rutInput),
+        encriptarDato(correoInput),
+        encriptarDato(passwordInput),
+      ]);
+
+      await postEmpleadoFarmacia({
+        runEf: rutE,
+        nombre: nombreInput,
+        apellidoPaterno: apPaternoInput,
+        apellidoMaterno: apMaternoInput,
+        correo: correoE,
+        password: passwordE,
+        farmaciasIdFarmacias: farmaciaId,
+      });
+
+      alert('Empleado de farmacia guardado exitosamente.');
+      (window as any).cerrarModalAgregar('farmacia');
+      await cargarEmpleadosFarmaciaAdmin();
+    } catch (error) {
+      alert(`No se pudo guardar el empleado de farmacia. ${mensajeError(error)}`);
+    } finally {
+      if (boton) {
+        boton.disabled = false;
+        boton.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Empleado Farmacia';
+      }
+    }
+  };
+
+  (window as any).guardarEdicionEmpleadoFarmacia = async function (): Promise<void> {
+    if (!empleadoFarmaciaEditando) {
+      alert('No se encontró el empleado de farmacia seleccionado.');
+      return;
+    }
+
+    const empleado = empleadoFarmaciaEditando;
+    const runEf = empleado.runEf;
+    if (!runEf) {
+      alert('No se encontró el RUT del empleado de farmacia seleccionado.');
+      return;
+    }
+
+    const getVal = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement).value.trim();
+    const nombreInput = getVal('edit-farm-nombre');
+    const apPaternoInput = getVal('edit-farm-apPaterno');
+    const apMaternoInput = getVal('edit-farm-apMaterno');
+    const correoInput = getVal('edit-farm-correo');
+    const passwordInput = getVal('edit-farm-password');
+    const farmaciaInput = getVal('edit-farm-farmacia');
+    const boton = document.getElementById('btn-guardar-edicion-farmacia') as HTMLButtonElement | null;
+
+    if (!nombreInput || !apPaternoInput) {
+      alert('Por favor, completa Nombre y Apellido Paterno.');
+      return;
+    }
+
+    const farmaciaId = parseInt(farmaciaInput, 10);
+    if (!Number.isInteger(farmaciaId) || farmaciaId <= 0) {
+      alert('Selecciona una farmacia válida.');
+      return;
+    }
+
+    if (boton) {
+      boton.disabled = true;
+      boton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+    }
+
+    try {
+      const correoE = correoInput ? await encriptarDato(correoInput) : (empleado.correo || null);
+      const passwordE = passwordInput ? await encriptarDato(passwordInput) : (empleado.password || null);
+
+      await updateEmpleadoFarmacia(runEf, {
+        runEf,
+        nombre: nombreInput,
+        apellidoPaterno: apPaternoInput,
+        apellidoMaterno: apMaternoInput,
+        correo: correoE,
+        password: passwordE,
+        farmaciasIdFarmacias: farmaciaId,
+      });
+
+      alert('Empleado de farmacia actualizado correctamente.');
+      (window as any).cerrarModalEditarEmpleadoFarmacia();
+      await cargarEmpleadosFarmaciaAdmin();
+    } catch (error) {
+      alert(`No se pudo actualizar el empleado de farmacia. ${mensajeError(error)}`);
+    } finally {
+      if (boton) {
+        boton.disabled = false;
+        boton.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+      }
+    }
+  };
+
+  (window as any).eliminarEmpleadoFarmacia = async function (runCodificado: string): Promise<void> {
+    const run = decodeURIComponent(runCodificado);
+    const empleado = listaEmpleadosFarmaciaOriginal.find((e: any) => e.runEf === run);
+    if (!empleado || !empleado.runEf) {
+      alert('No se encontró el empleado de farmacia seleccionado.');
+      return;
+    }
+
+    const nombreCompleto = `${empleado.nombre || ''} ${empleado.apellidoPaterno || ''} ${empleado.apellidoMaterno || ''}`.trim();
+    if (!confirm(`¿Eliminar definitivamente al empleado de farmacia ${nombreCompleto || empleado.rutLegible}?\nEsta acción no se puede deshacer.`)) return;
+
+    try {
+      await deleteEmpleadoFarmacia(empleado.runEf);
+      alert('Empleado de farmacia eliminado correctamente.');
+      await cargarEmpleadosFarmaciaAdmin();
+    } catch (error) {
+      alert(`No se pudo eliminar el empleado de farmacia. ${mensajeError(error)}`);
     }
   };
 }

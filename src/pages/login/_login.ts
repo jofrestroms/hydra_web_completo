@@ -4,6 +4,8 @@ import {
   loginFamiliar,
   loginFarmacia,
   rutaInicial,
+  rutaPostLogin,
+  safeNextPath,
   getSesionPortal,
   getFarmaciaSesion,
 } from '../../Services/auth';
@@ -15,12 +17,13 @@ export function initLogin(): void {
   let tabActiva: Tab = 'staff';
 
   document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const next = safeNextPath(params.get('next'));
+
     if (getSesionPortal() || getFarmaciaSesion() || rutaInicial() !== '/login/') {
-      window.location.href = rutaInicial();
+      window.location.href = next ?? rutaInicial();
       return;
     }
-
-    const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
     if (tabParam === 'farmacia' || tabParam === 'paciente' || tabParam === 'familiar') {
       tabActiva = tabParam;
@@ -122,23 +125,24 @@ export function initLogin(): void {
     }
 
     try {
+      const next = safeNextPath(new URLSearchParams(window.location.search).get('next'));
       if (tabActiva === 'staff') {
         await loginStaff(correo, password);
-        window.location.href = rutaInicial();
+        window.location.href = rutaPostLogin(next);
         return;
       }
       if (tabActiva === 'paciente') {
         await loginPaciente(run, password);
-        window.location.href = '/perfil/';
+        window.location.href = next ?? '/perfil/';
         return;
       }
       if (tabActiva === 'familiar') {
         await loginFamiliar(run, password);
-        window.location.href = '/seleccionar-paciente/';
+        window.location.href = next ?? '/seleccionar-paciente/';
         return;
       }
       await loginFarmacia(correo, password);
-      window.location.href = '/farmacia/';
+      window.location.href = next ?? '/farmacia/';
     } catch (error) {
       const mensaje = error instanceof Error ? error.message : 'No se pudo iniciar sesión.';
       mostrarError(mensaje);

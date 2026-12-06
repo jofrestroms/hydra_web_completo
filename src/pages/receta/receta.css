@@ -279,6 +279,59 @@
   line-height: 1.5;
 }
 
+.rx-farmacia {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f1f6;
+}
+.rx-farmacia h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rx-farmacia h2 i { color: var(--primary); }
+.rx-farmacia-estado { margin: 0 0 12px; color: var(--text-muted); font-size: 13px; }
+.rx-accion-msg { border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+.rx-accion-msg.success { background: #e8faf3; color: #047857; border: 1px solid #b7ebd4; }
+.rx-accion-msg.error { background: #fdecec; color: #b42318; border: 1px solid #f5c2c0; }
+.rx-accion-msg.warning { background: #fff7e6; color: #b45309; border: 1px solid #fde3b3; }
+.rx-accion-botones { display: flex; gap: 10px; flex-wrap: wrap; }
+.rx-btn-ok { background: #059669; }
+.rx-btn-warn { background: #d97706; }
+.rx-btn-bad { background: #dc2626; }
+.rx-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.rx-modal {
+  border: none;
+  padding: 0;
+  background: transparent;
+  width: min(520px, calc(100vw - 24px));
+}
+.rx-modal::backdrop { background: rgba(15, 23, 42, 0.4); }
+.rx-modal-card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--soft-shadow);
+}
+.rx-modal-card h2 { margin: 0 0 8px; font-size: 20px; }
+.rx-modal-card p { margin: 0 0 14px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.rx-modal-card label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.rx-modal-textarea {
+  width: 100%;
+  min-height: 110px;
+  border: 1px solid #e6e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+.rx-modal-error { margin: 10px 0 0; color: #b42318; font-size: 13px; }
+.rx-modal-acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
 @media (max-width: 640px) {
   .rx-main { margin-top: 18px; padding: 0 12px; }
   #rx-receta { padding: 20px 16px; border-radius: 18px; }
