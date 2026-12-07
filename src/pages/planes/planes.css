@@ -108,14 +108,6 @@
   color: #fff;
 }
 
-.planes-email input {
-  min-width: 260px;
-  padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  font: inherit;
-}
-
 .planes-grid {
   margin-top: 22px;
   display: grid;
@@ -164,8 +156,7 @@
   gap: 10px;
 }
 
-.btn-paypal,
-.btn-webpay {
+.btn-paypal {
   border: 0;
   border-radius: 12px;
   padding: 12px 14px;
@@ -179,12 +170,7 @@
   background: #0070ba;
 }
 
-.btn-webpay {
-  background: #b91c1c;
-}
-
-.btn-paypal:disabled,
-.btn-webpay:disabled {
+.btn-paypal:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
