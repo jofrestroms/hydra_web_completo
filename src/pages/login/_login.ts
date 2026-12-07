@@ -8,6 +8,7 @@ import {
   safeNextPath,
   getSesionPortal,
   getFarmaciaSesion,
+  logout,
 } from '../../Services/auth';
 import { formatearRut } from '../../Services/crypto';
 
@@ -19,6 +20,11 @@ export function initLogin(): void {
   document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const next = safeNextPath(params.get('next'));
+
+    if (params.get('cerrar') === '1' || params.get('logout') === '1') {
+      logout();
+      return;
+    }
 
     if (getSesionPortal() || getFarmaciaSesion() || rutaInicial() !== '/login/') {
       window.location.href = next ?? rutaInicial();

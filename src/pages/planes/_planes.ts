@@ -1,4 +1,4 @@
-import { getSesionPortal } from '../../Services/auth';
+import { getAccessToken, getSesionPortal } from '../../Services/auth';
 import {
   getPagosConfig,
   getPlanes,
@@ -176,6 +176,12 @@ function fijarControles(): void {
 }
 
 export async function initPlanes(): Promise<void> {
+  const linkSesion = document.getElementById('link-sesion-planes');
+  if (linkSesion && (getSesionPortal() || getAccessToken())) {
+    linkSesion.textContent = 'Cerrar sesión';
+    linkSesion.setAttribute('href', '/login/?cerrar=1');
+  }
+
   el('btn-moneda-usd').addEventListener('click', () => {
     moneda = 'USD';
     fijarControles();
