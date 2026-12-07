@@ -8,6 +8,7 @@ import {
   safeNextPath,
   getSesionPortal,
   getFarmaciaSesion,
+  getAccessToken,
   logout,
 } from '../../Services/auth';
 import { formatearRut } from '../../Services/crypto';
@@ -134,6 +135,10 @@ export function initLogin(): void {
       const next = safeNextPath(new URLSearchParams(window.location.search).get('next'));
       if (tabActiva === 'staff') {
         await loginStaff(correo, password);
+        if (!getAccessToken()) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          await loginStaff(correo, password);
+        }
         window.location.href = rutaPostLogin(next);
         return;
       }
