@@ -285,3 +285,31 @@ export function actualizarSiniestroAdmin(
     body: JSON.stringify({ estado, observaciones }),
   });
 }
+
+export function getAdminPagos(
+  gateway?: string,
+  tipo?: string,
+  estadoPagoIdEstado?: number,
+): Promise<PagoHistorial[]> {
+  const params = new URLSearchParams();
+  if (gateway) params.set('gateway', gateway);
+  if (tipo) params.set('tipo', tipo);
+  if (estadoPagoIdEstado != null) params.set('estadoPagoIdEstado', String(estadoPagoIdEstado));
+  const query = params.toString();
+  return request<PagoHistorial[]>(`/admin/pagos${query ? `?${query}` : ''}`);
+}
+
+export function getAdminSuscripciones(
+  gateway?: string,
+  estado?: string,
+): Promise<SuscripcionActual[]> {
+  const params = new URLSearchParams();
+  if (gateway) params.set('gateway', gateway);
+  if (estado) params.set('estado', estado);
+  const query = params.toString();
+  return request<SuscripcionActual[]>(`/admin/suscripciones${query ? `?${query}` : ''}`);
+}
+
+export function sincronizarPlanesPaypal(): Promise<{ planes?: unknown[] }> {
+  return request<{ planes?: unknown[] }>('/admin/paypal/sincronizar-planes', { method: 'POST' });
+}

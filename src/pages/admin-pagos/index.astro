@@ -1,0 +1,96 @@
+---
+import '../../styles/global.css';
+import './admin-pagos.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Hydra | Pagos y suscripciones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body>
+    <header class="admp-header">
+      <div class="admp-header-inner">
+        <span class="admp-logo">HYDRA · ADMIN</span>
+        <nav class="admp-nav">
+          <a href="/admin/">Panel admin</a>
+          <a href="/admin-siniestros/">Siniestros</a>
+          <a href="/login/?cerrar=1">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="admp-shell">
+      <h1>Pagos y suscripciones</h1>
+      <p class="admp-sub">Conciliación operativa: revisa cobros y suscripciones por pasarela.</p>
+
+      <div id="admp-alerta" class="admp-alerta" hidden></div>
+
+      <section class="admp-card">
+        <div class="admp-card-head">
+          <h2>PayPal · Sincronizar planes</h2>
+          <button type="button" class="admp-btn" id="btn-sync-paypal">
+            <i class="fa-solid fa-rotate"></i> Sincronizar planes PayPal
+          </button>
+        </div>
+        <p class="admp-meta">Crea (si faltan) el producto y los planes mensual/anual en la cuenta PayPal configurada en el servidor y guarda sus IDs en la base de datos.</p>
+      </section>
+
+      <section class="admp-card">
+        <div class="admp-card-head">
+          <h2>Pagos</h2>
+          <div class="admp-filtros">
+            <select id="filtro-gateway-pagos" aria-label="Pasarela de pagos">
+              <option value="">Todas las pasarelas</option>
+              <option value="PAYPAL">PayPal</option>
+              <option value="WEBPAY">Webpay</option>
+            </select>
+            <select id="filtro-tipo-pagos" aria-label="Tipo de pago">
+              <option value="">Todos los tipos</option>
+              <option value="UNICO">Único</option>
+              <option value="SUSCRIPCION">Suscripción</option>
+            </select>
+            <button type="button" class="admp-btn ghost" id="btn-cargar-pagos">Cargar</button>
+          </div>
+        </div>
+        <div id="pagos-lista" class="admp-list">
+          <p class="admp-meta">Cargando pagos...</p>
+        </div>
+      </section>
+
+      <section class="admp-card">
+        <div class="admp-card-head">
+          <h2>Suscripciones</h2>
+          <div class="admp-filtros">
+            <select id="filtro-gateway-sus" aria-label="Pasarela de suscripciones">
+              <option value="">Todas las pasarelas</option>
+              <option value="PAYPAL">PayPal</option>
+              <option value="WEBPAY">Webpay</option>
+            </select>
+            <select id="filtro-estado-sus" aria-label="Estado de suscripción">
+              <option value="">Todos los estados</option>
+              <option value="ACTIVA">Activa</option>
+              <option value="PENDIENTE">Pendiente</option>
+              <option value="SUSPENDIDA">Suspendida</option>
+              <option value="CANCELADA">Cancelada</option>
+              <option value="VENCIDA">Vencida</option>
+            </select>
+            <button type="button" class="admp-btn ghost" id="btn-cargar-suscripciones">Cargar</button>
+          </div>
+        </div>
+        <div id="suscripciones-lista" class="admp-list">
+          <p class="admp-meta">Cargando suscripciones...</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import { initAdminPagos } from './_admin-pagos';
+      initAdminPagos();
+    </script>
+  </body>
+</html>

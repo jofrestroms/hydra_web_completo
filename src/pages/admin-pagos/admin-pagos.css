@@ -1,0 +1,142 @@
+.admp-header {
+  background: #0f172a;
+  color: #fff;
+}
+
+.admp-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admp-logo {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.admp-nav {
+  display: flex;
+  gap: 18px;
+}
+
+.admp-nav a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admp-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+.admp-shell h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+
+.admp-sub {
+  margin: 0 0 20px;
+  color: #64748b;
+}
+
+.admp-alerta {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.admp-alerta.error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.admp-alerta.success {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.admp-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.admp-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.admp-card-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.admp-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admp-filtros select {
+  padding: 9px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.admp-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: #0070ba;
+  cursor: pointer;
+}
+
+.admp-btn.ghost {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.admp-meta {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.admp-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.admp-row:first-child {
+  border-top: 0;
+}
+
+.admp-row small {
+  display: block;
+  color: #64748b;
+  margin-top: 2px;
+}
