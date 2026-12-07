@@ -1,0 +1,132 @@
+.sin-header {
+  background: #0f172a;
+  color: #fff;
+}
+
+.sin-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sin-logo {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.sin-nav {
+  display: flex;
+  gap: 18px;
+}
+
+.sin-nav a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sin-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+.sin-shell h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+
+.sin-sub {
+  margin: 0 0 20px;
+  color: #64748b;
+}
+
+.sin-alerta {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.sin-alerta.error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.sin-alerta.success {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.sin-list {
+  display: grid;
+  gap: 16px;
+}
+
+.sin-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.sin-card h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.sin-meta {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+
+.sin-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.sin-thumbs img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+
+.sin-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sin-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+
+.sin-btn.aprobar {
+  background: #047857;
+}
+
+.sin-btn.rechazar {
+  background: #b91c1c;
+}
+
+.sin-cargando {
+  color: #64748b;
+}

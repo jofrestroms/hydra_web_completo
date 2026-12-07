@@ -2,10 +2,13 @@ import { getSesionPortal } from '../../Services/auth';
 import {
   cancelarSuscripcion,
   cobrarWebpayAhora,
+  crearSiniestro,
   getMiSuscripcion,
   getMisPagos,
+  getMisSiniestros,
   pacienteRunParaPago,
   type PagoHistorial,
+  type SiniestroActual,
   type SuscripcionActual,
 } from '../../Services/pagos';
 
@@ -102,6 +105,59 @@ async function cargar(): Promise<void> {
     }
   }
   await cargarPagos();
+  await cargarSiniestros();
+}
+
+async function cargarSiniestros(): Promise<void> {
+  const lista = el('siniestros-lista');
+  try {
+    const siniestros = await getMisSiniestros(pacienteRunParaPago());
+    if (!siniestros.length) {
+      lista.innerHTML = '<div class="portal-empty">Aún no has declarado siniestros.</div>';
+      return;
+    }
+    lista.innerHTML = siniestros
+      .map((item: SiniestroActual) => `
+        <div class="miplan-pago">
+          <div>
+            <strong>${escaparHtml(item.tipo)}</strong>
+            <small>${escaparHtml(item.creadoEn ?? '')} · ${item.imagenes.length} foto(s)</small>
+            <small>${escaparHtml(item.descripcion)}</small>
+            ${item.observaciones ? `<small>Obs.: ${escaparHtml(item.observaciones)}</small>` : ''}
+          </div>
+          <span class="badge badge-pendiente">${escaparHtml(item.estado)}</span>
+        </div>`)
+      .join('');
+  } catch {
+    lista.innerHTML = '<div class="portal-empty">No se pudieron cargar tus siniestros.</div>';
+  }
+}
+
+async function enviarSiniestro(): Promise<void> {
+  const tipo = (el('siniestro-tipo') as HTMLSelectElement).value;
+  const descripcion = (el('siniestro-descripcion') as HTMLTextAreaElement).value.trim();
+  const input = el('siniestro-fotos') as HTMLInputElement;
+  const archivos = input.files ? Array.from(input.files) : [];
+  if (!archivos.length) {
+    mostrarAlerta('Adjunta al menos una foto del siniestro.', 'warning');
+    return;
+  }
+
+  const formData = new FormData();
+  const run = pacienteRunParaPago();
+  if (run) formData.append('pacienteRunP', run);
+  formData.append('tipo', tipo);
+  formData.append('descripcion', descripcion);
+  archivos.forEach((archivo) => formData.append('fotos', archivo));
+
+  try {
+    await crearSiniestro(formData);
+    mostrarAlerta('Siniestro enviado. Revisaremos las fotos y te avisaremos la resolución.', 'success');
+    (el('siniestro-form') as HTMLFormElement).reset();
+    await cargarSiniestros();
+  } catch (error) {
+    mostrarAlerta(error instanceof Error ? error.message : 'No se pudo enviar el siniestro.');
+  }
 }
 
 export function initMiPlan(): void {
@@ -124,6 +180,11 @@ export function initMiPlan(): void {
 
   el('btn-recargar-pagos').addEventListener('click', () => {
     void cargar();
+  });
+
+  el('siniestro-form').addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    void enviarSiniestro();
   });
 
   el('btn-cancelar-plan').addEventListener('click', () => {

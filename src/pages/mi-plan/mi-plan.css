@@ -40,3 +40,26 @@
   color: var(--text-muted);
   margin-top: 2px;
 }
+
+.miplan-siniestro-form {
+  display: grid;
+  gap: 12px;
+}
+
+.miplan-siniestro-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.miplan-siniestro-form select,
+.miplan-siniestro-form textarea,
+.miplan-siniestro-form input[type="file"] {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+}

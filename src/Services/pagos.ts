@@ -124,6 +124,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
+async function requestFormData<T>(path: string, body: FormData): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || err.message || `HTTP ${res.status}`);
+  }
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
 function conPaciente(path: string, pacienteRunP?: string): string {
   return pacienteRunP ? `${path}?pacienteRunP=${encodeURIComponent(pacienteRunP)}` : path;
 }
@@ -228,4 +242,46 @@ export function finalizarInscripcionWebpay(
 
 export function cobrarWebpayAhora(id: number): Promise<WebpayCobroResponse> {
   return request<WebpayCobroResponse>(`/suscripciones/webpay/${id}/cobrar`, { method: 'POST' });
+}
+
+export interface SiniestroActual {
+  idSiniestro: number;
+  suscripcionId: number;
+  pacienteRunP: string;
+  tipo: string;
+  descripcion: string;
+  estado: string;
+  imagenes: string[];
+  imagenesUrls: string[];
+  montoEstimadoClp: number | null;
+  montoEstimadoUsd: number | null;
+  deducibleClp: number | null;
+  deducibleUsd: number | null;
+  observaciones: string | null;
+  resueltoPor: string | null;
+  creadoEn: string | null;
+  resueltoEn: string | null;
+}
+
+export function crearSiniestro(formData: FormData): Promise<SiniestroActual> {
+  return requestFormData<SiniestroActual>('/siniestros', formData);
+}
+
+export function getMisSiniestros(pacienteRunP?: string): Promise<SiniestroActual[]> {
+  return request<SiniestroActual[]>(conPaciente('/siniestros/mios', pacienteRunP));
+}
+
+export function getAdminSiniestros(): Promise<SiniestroActual[]> {
+  return request<SiniestroActual[]>('/admin/siniestros');
+}
+
+export function actualizarSiniestroAdmin(
+  id: number,
+  estado: string,
+  observaciones?: string,
+): Promise<SiniestroActual> {
+  return request<SiniestroActual>(`/admin/siniestros/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ estado, observaciones }),
+  });
 }

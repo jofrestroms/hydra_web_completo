@@ -1,0 +1,40 @@
+---
+import '../../styles/global.css';
+import './admin-siniestros.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Hydra | Bandeja de siniestros</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body>
+    <header class="sin-header">
+      <div class="sin-header-inner">
+        <span class="sin-logo">HYDRA · ADMIN</span>
+        <nav class="sin-nav">
+          <a href="/admin/">Panel admin</a>
+          <a href="/login/">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="sin-shell">
+      <h1>Bandeja de siniestros</h1>
+      <p class="sin-sub">Revisa las fotos declaradas y resuelve cada caso.</p>
+      <div id="sin-alerta" class="sin-alerta" hidden></div>
+      <div id="siniestros-lista" class="sin-list">
+        <p class="sin-cargando">Cargando siniestros...</p>
+      </div>
+    </main>
+
+    <script>
+      import { initAdminSiniestros } from './_admin-siniestros';
+      initAdminSiniestros();
+    </script>
+  </body>
+</html>

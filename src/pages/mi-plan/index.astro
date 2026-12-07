@@ -55,6 +55,36 @@ import './mi-plan.css';
       <div class="portal-empty">Cargando pagos...</div>
     </div>
   </section>
+
+  <section class="portal-card" style="margin-top:20px;">
+    <div class="portal-card-header">
+      <h2><i class="fa-solid fa-triangle-exclamation"></i> Declarar siniestro</h2>
+    </div>
+    <form id="siniestro-form" class="miplan-siniestro-form">
+      <label>
+        Tipo de siniestro
+        <select id="siniestro-tipo" required>
+          <option value="MANTENCION">Mantención</option>
+          <option value="RUPTURA">Ruptura</option>
+          <option value="PERDIDA">Pérdida</option>
+        </select>
+      </label>
+      <label>
+        Descripción
+        <textarea id="siniestro-descripcion" rows="3" required placeholder="Cuéntanos qué pasó..."></textarea>
+      </label>
+      <label>
+        Fotos
+        <input type="file" id="siniestro-fotos" accept="image/*" multiple required />
+      </label>
+      <button type="submit" class="portal-btn">
+        <i class="fa-solid fa-cloud-arrow-up"></i> Enviar siniestro
+      </button>
+    </form>
+    <div id="siniestros-lista" class="portal-list" style="margin-top:16px;">
+      <div class="portal-empty">Cargando tus siniestros...</div>
+    </div>
+  </section>
 </PortalLayout>
 
 <script>
