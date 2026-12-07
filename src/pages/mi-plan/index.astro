@@ -1,0 +1,63 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import './mi-plan.css';
+---
+
+<PortalLayout
+  title="Mi plan"
+  active="miplan"
+  roleLabel="Paciente"
+  nombreInicial="Mi plan"
+  chatHref="/chat-paciente/"
+>
+  <div id="miplan-alerta" class="portal-alert" hidden></div>
+
+  <section class="portal-card" id="sin-plan-card" hidden>
+    <div class="portal-card-header">
+      <h2><i class="fa-solid fa-shield-heart"></i> Sin plan activo</h2>
+    </div>
+    <p>Aún no tienes un plan de protección contratado.</p>
+    <a class="portal-btn" href="/planes/"><i class="fa-solid fa-layer-group"></i> Ver planes</a>
+  </section>
+
+  <section class="portal-card" id="plan-card" hidden>
+    <div class="portal-card-header">
+      <h2><i class="fa-solid fa-shield-heart"></i> Mi suscripción</h2>
+      <span class="badge badge-pendiente" id="plan-estado-badge">—</span>
+    </div>
+    <div class="miplan-grid">
+      <div class="miplan-item"><span>Plan</span><strong id="plan-nombre">—</strong></div>
+      <div class="miplan-item"><span>Ciclo</span><strong id="plan-ciclo">—</strong></div>
+      <div class="miplan-item"><span>Pasarela</span><strong id="plan-gateway">—</strong></div>
+      <div class="miplan-item"><span>Tarjeta</span><strong id="plan-tarjeta">—</strong></div>
+      <div class="miplan-item"><span>Inicio</span><strong id="plan-inicio">—</strong></div>
+      <div class="miplan-item"><span>Próximo cobro</span><strong id="plan-proximo">—</strong></div>
+    </div>
+    <div class="miplan-actions">
+      <button type="button" class="portal-btn" id="btn-reintentar-webpay" hidden>
+        <i class="fa-solid fa-rotate"></i> Reintentar cobro Webpay
+      </button>
+      <a class="portal-btn ghost" href="/planes/"><i class="fa-solid fa-layer-group"></i> Contratar / cambiar plan</a>
+      <button type="button" class="portal-btn ghost" id="btn-cancelar-plan">
+        <i class="fa-solid fa-ban"></i> Cancelar plan
+      </button>
+    </div>
+  </section>
+
+  <section class="portal-card" style="margin-top:20px;">
+    <div class="portal-card-header">
+      <h2><i class="fa-solid fa-receipt"></i> Historial de pagos</h2>
+      <button type="button" class="portal-btn small ghost" id="btn-recargar-pagos">
+        <i class="fa-solid fa-rotate"></i> Actualizar
+      </button>
+    </div>
+    <div id="pagos-lista" class="portal-list">
+      <div class="portal-empty">Cargando pagos...</div>
+    </div>
+  </section>
+</PortalLayout>
+
+<script>
+  import { initMiPlan } from './_mi-plan';
+  initMiPlan();
+</script>

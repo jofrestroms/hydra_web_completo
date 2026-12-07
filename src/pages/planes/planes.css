@@ -1,0 +1,213 @@
+.planes-header {
+  background: #0f172a;
+  color: #fff;
+}
+
+.planes-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.planes-logo {
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.planes-nav {
+  display: flex;
+  gap: 18px;
+}
+
+.planes-nav a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.planes-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+.planes-hero h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
+
+.planes-hero p {
+  margin: 0;
+  color: #64748b;
+}
+
+.planes-alerta {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.planes-alerta.error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.planes-alerta.warning {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.planes-controls {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: end;
+}
+
+.planes-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.seg {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.seg-btn {
+  border: 0;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: #0f172a;
+  color: #fff;
+}
+
+.planes-email input {
+  min-width: 260px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.planes-grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+.plan-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.plan-card h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.plan-desc {
+  margin: 0;
+  color: #64748b;
+  min-height: 42px;
+}
+
+.plan-precio {
+  font-size: 30px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.plan-cobertura-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #334155;
+  display: grid;
+  gap: 6px;
+}
+
+.plan-actions {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+}
+
+.btn-paypal,
+.btn-webpay {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn-paypal {
+  background: #0070ba;
+}
+
+.btn-webpay {
+  background: #b91c1c;
+}
+
+.btn-paypal:disabled,
+.btn-webpay:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.planes-comparador-wrap {
+  margin-top: 22px;
+}
+
+.planes-comparador table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.planes-comparador th,
+.planes-comparador td {
+  border-top: 1px solid #e2e8f0;
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.planes-cargando {
+  color: #64748b;
+  font-size: 14px;
+}

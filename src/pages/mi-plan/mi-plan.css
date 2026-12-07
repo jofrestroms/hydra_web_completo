@@ -1,0 +1,42 @@
+.miplan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.miplan-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.miplan-item span {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.miplan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.miplan-pago {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.miplan-pago:first-child {
+  border-top: 0;
+}
+
+.miplan-pago small {
+  display: block;
+  color: var(--text-muted);
+  margin-top: 2px;
+}

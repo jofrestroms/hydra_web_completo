@@ -1,0 +1,74 @@
+---
+import '../../styles/global.css';
+import './planes.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Hydra | Planes de protección</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body>
+    <header class="planes-header">
+      <div class="planes-header-inner">
+        <a class="planes-logo" href="/login/">HYDRA</a>
+        <nav class="planes-nav">
+          <a href="/mi-plan/">Mi plan</a>
+          <a href="/login/">Iniciar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="planes-shell">
+      <div class="planes-hero">
+        <h1>Planes de protección para tu prótesis</h1>
+        <p>Elige moneda y ciclo. PayPal cobra en USD y Webpay Oneclick en CLP con renovación automática.</p>
+      </div>
+
+      <div id="planes-alerta" class="planes-alerta" hidden></div>
+
+      <section class="planes-controls portal-card">
+        <div class="planes-control">
+          <span>Moneda</span>
+          <div class="seg">
+            <button type="button" id="btn-moneda-usd" class="seg-btn active">USD · PayPal</button>
+            <button type="button" id="btn-moneda-clp" class="seg-btn">CLP · Webpay</button>
+          </div>
+        </div>
+        <div class="planes-control">
+          <span>Ciclo</span>
+          <div class="seg">
+            <button type="button" id="btn-ciclo-mensual" class="seg-btn active">Mensual</button>
+            <button type="button" id="btn-ciclo-anual" class="seg-btn">Anual</button>
+          </div>
+        </div>
+        <div class="planes-control planes-email">
+          <label for="correo-webpay">Correo para inscripción Webpay</label>
+          <input type="email" id="correo-webpay" placeholder="tu@correo.cl" autocomplete="email" />
+        </div>
+      </section>
+
+      <div id="planes-grid" class="planes-grid">
+        <p class="planes-cargando">Cargando planes...</p>
+      </div>
+
+      <section class="portal-card planes-comparador-wrap">
+        <div class="portal-card-header">
+          <h2>Comparador de coberturas</h2>
+        </div>
+        <div id="planes-comparador" class="planes-comparador">
+          <p class="planes-cargando">Cargando comparador...</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      import { initPlanes } from './_planes';
+      initPlanes();
+    </script>
+  </body>
+</html>
