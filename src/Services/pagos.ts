@@ -1,5 +1,5 @@
 import { API_URL } from './config';
-import { getAccessToken, getSesionPortal } from './auth';
+import { getAccessToken, getSesionPortal, refresh } from './auth';
 
 export interface PlanCobertura {
   tipo: string;
@@ -89,7 +89,7 @@ function authHeaders(): Record<string, string> {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  const ejecutar = () => fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -97,6 +97,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers as Record<string, string> | undefined),
     },
   });
+  let res = await ejecutar();
+  if (res.status === 401) {
+    const refrescado = await refresh().catch(() => false);
+    if (refrescado) res = await ejecutar();
+  }
+  if (res.status === 401) {
+    throw new Error('Tu sesión venció o no tienes permisos. Vuelve a iniciar sesión como administrador.');
+  }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error || err.message || `HTTP ${res.status}`);
@@ -107,11 +115,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 async function requestFormData<T>(path: string, body: FormData): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  const ejecutar = () => fetch(`${API_URL}${path}`, {
     method: 'POST',
     headers: authHeaders(),
     body,
   });
+  let res = await ejecutar();
+  if (res.status === 401) {
+    const refrescado = await refresh().catch(() => false);
+    if (refrescado) res = await ejecutar();
+  }
+  if (res.status === 401) {
+    throw new Error('Tu sesión venció o no tienes permisos. Vuelve a iniciar sesión como administrador.');
+  }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error || err.message || `HTTP ${res.status}`);
