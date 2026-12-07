@@ -1,4 +1,4 @@
-import { requireFamiliar, type FamiliarSesion } from '../../Services/auth';
+import { actualizarSesionPortal, requireFamiliar, type FamiliarSesion } from '../../Services/auth';
 import type { PacienteLegible } from '../../Services/crypto';
 
 function escaparHtml(valor: unknown): string {
@@ -80,7 +80,7 @@ export function initSeleccionarPaciente(): void {
       pacienteNombre: `${paciente.nombre} ${paciente.apellidoPaterno}`.trim(),
       pacienteDisplay: paciente,
     };
-    localStorage.setItem('hydra_sesion', JSON.stringify(actualizada));
+    actualizarSesionPortal(actualizada);
     window.location.href = '/dashboard-familiar/';
   }
 }
