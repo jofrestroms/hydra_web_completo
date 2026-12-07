@@ -26,30 +26,20 @@ import './planes.css';
     <main class="planes-shell">
       <div class="planes-hero">
         <h1>Planes de protección para tu prótesis</h1>
-        <p>Elige moneda y ciclo. PayPal cobra en USD y Webpay Oneclick en CLP con renovación automática.</p>
+        <p>Contrata con PayPal en USD y renueva automáticamente cada mes o año hasta que canceles.</p>
       </div>
 
       <div id="planes-alerta" class="planes-alerta" hidden></div>
 
       <section class="planes-controls portal-card">
         <div class="planes-control">
-          <span>Moneda</span>
-          <div class="seg">
-            <button type="button" id="btn-moneda-usd" class="seg-btn active">USD · PayPal</button>
-            <button type="button" id="btn-moneda-clp" class="seg-btn">CLP · Webpay</button>
-          </div>
-        </div>
-        <div class="planes-control">
-          <span>Ciclo</span>
+          <span>Ciclo de pago</span>
           <div class="seg">
             <button type="button" id="btn-ciclo-mensual" class="seg-btn active">Mensual</button>
             <button type="button" id="btn-ciclo-anual" class="seg-btn">Anual</button>
           </div>
         </div>
-        <div class="planes-control planes-email">
-          <label for="correo-webpay">Correo para inscripción Webpay</label>
-          <input type="email" id="correo-webpay" placeholder="tu@correo.cl" autocomplete="email" />
-        </div>
+        <p class="planes-control-desc">Pago seguro con PayPal (USD). Sin renovación sorpresas: puedes cancelar cuando quieras desde Mi plan.</p>
       </section>
 
       <div id="planes-grid" class="planes-grid">

@@ -74,28 +74,10 @@ export interface CrearOrdenResponse {
   monto: number;
 }
 
-export interface IniciarInscripcionWebpayResponse {
-  idSuscripcion: number;
-  token: string;
-  urlWebpay: string;
-}
-
-export interface WebpayCobroResponse {
-  idSuscripcion: number;
-  estado: string;
-  inscripcionEstado: string;
-  tarjetaTipo: string | null;
-  tarjetaUltimos4: string | null;
-  proximoCobro: string | null;
-  idPago: number | null;
-  responseCode: number | null;
-  mensaje: string;
-}
-
 export interface PagoPendiente {
   idPlan: number;
   ciclo: string;
-  gateway: 'PAYPAL' | 'WEBPAY';
+  gateway: 'PAYPAL';
   idSuscripcion?: number;
 }
 
@@ -215,33 +197,6 @@ export function capturarOrdenPaypal(orderId: string, pacienteRunP?: string): Pro
   return request<PagoHistorial>(`/pagos/orden/${encodeURIComponent(orderId)}/capturar${query}`, {
     method: 'POST',
   });
-}
-
-export function iniciarInscripcionWebpay(
-  idPlan: number,
-  ciclo: string,
-  email: string,
-  pacienteRunP?: string,
-): Promise<IniciarInscripcionWebpayResponse> {
-  return request<IniciarInscripcionWebpayResponse>('/suscripciones/webpay/iniciar', {
-    method: 'POST',
-    body: JSON.stringify({ idPlan, ciclo, pacienteRunP, email }),
-  });
-}
-
-export function finalizarInscripcionWebpay(
-  idSuscripcion: number,
-  token: string,
-  pacienteRunP?: string,
-): Promise<WebpayCobroResponse> {
-  return request<WebpayCobroResponse>('/suscripciones/webpay/finalizar', {
-    method: 'POST',
-    body: JSON.stringify({ idSuscripcion, token, pacienteRunP }),
-  });
-}
-
-export function cobrarWebpayAhora(id: number): Promise<WebpayCobroResponse> {
-  return request<WebpayCobroResponse>(`/suscripciones/webpay/${id}/cobrar`, { method: 'POST' });
 }
 
 export interface SiniestroActual {

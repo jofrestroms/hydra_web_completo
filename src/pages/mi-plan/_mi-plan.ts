@@ -1,7 +1,6 @@
 import { getSesionPortal } from '../../Services/auth';
 import {
   cancelarSuscripcion,
-  cobrarWebpayAhora,
   crearSiniestro,
   getMiSuscripcion,
   getMisPagos,
@@ -59,9 +58,6 @@ function mostrarSuscripcion(): void {
   badge.textContent = actual.estado;
   badge.className = `badge ${actual.estado === 'ACTIVA' ? 'badge-activo' : 'badge-pendiente'}`;
 
-  const reintentar = el('btn-reintentar-webpay') as HTMLButtonElement;
-  reintentar.hidden = !(actual.gateway === 'WEBPAY'
-    && (actual.estado === 'PENDIENTE' || actual.estado === 'SUSPENDIDA'));
   (el('btn-cancelar-plan') as HTMLButtonElement).hidden = actual.estado === 'CANCELADA';
 }
 
@@ -197,18 +193,6 @@ export function initMiPlan(): void {
       })
       .catch((error: unknown) => {
         mostrarAlerta(error instanceof Error ? error.message : 'No se pudo cancelar el plan.');
-      });
-  });
-
-  el('btn-reintentar-webpay').addEventListener('click', () => {
-    if (!actual) return;
-    cobrarWebpayAhora(actual.idSuscripcion)
-      .then(async (respuesta) => {
-        mostrarAlerta(respuesta.mensaje, respuesta.estado === 'ACTIVA' ? 'success' : 'warning');
-        await cargar();
-      })
-      .catch((error: unknown) => {
-        mostrarAlerta(error instanceof Error ? error.message : 'No se pudo reintentar el cobro.');
       });
   });
 

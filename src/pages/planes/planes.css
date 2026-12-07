@@ -211,3 +211,10 @@
   color: #64748b;
   font-size: 14px;
 }
+
+.planes-control-desc {
+  color: #64748b;
+  font-weight: 400;
+  max-width: 420px;
+  margin: 0;
+}
