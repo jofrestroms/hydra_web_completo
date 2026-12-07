@@ -1,4 +1,5 @@
 import { getUsuarioSesion } from '../../Services/crypto';
+import { iniciarGuardiaSesion } from '../../Services/auth';
 
 interface PacienteCuidador { rut: string; nombre: string; apellido: string; fono: string; notificaciones: number; }
 interface Alerta { paciente: string; tipo: string; descripcion: string; hora: string; }
@@ -13,6 +14,7 @@ export function initCuidador(): void {
   ];
 
   document.addEventListener('DOMContentLoaded', () => {
+    iniciarGuardiaSesion();
     const usuario = getUsuarioSesion();
     const el = document.getElementById('caregiver-name-sidebar');
     if (el && usuario) el.innerText = `Cuidador: ${usuario.nombre} ${usuario.apellidoPaterno}`;

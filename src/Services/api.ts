@@ -159,7 +159,7 @@ export interface CrearSolicitudProtesisPayload {
 }
 
 function authHeaders(): Record<string, string> {
-  const token = localStorage.getItem('hydra_token');
+  const token = sessionStorage.getItem('hydra_token') ?? localStorage.getItem('hydra_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 

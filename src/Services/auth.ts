@@ -58,25 +58,125 @@ export interface FarmaciaSesion {
   farmaciasIdFarmacias: number | null;
 }
 
+const CLAVE_ULTIMA_ACTIVIDAD = 'hydra_ultima_actividad';
+const INACTIVIDAD_MS = 2 * 60 * 60 * 1000;
+const INTERVALO_VERIFICACION_MS = 30_000;
+const THROTTLE_ACTIVIDAD_MS = 15_000;
+const CLAVES_SESION = ['hydra_token', 'hydra_refresh', 'hydraUser', 'hydra_sesion', 'hydra_farmacia'];
+
+let guardiaIniciada = false;
+let ultimoRegistroActividad = 0;
+
+function almacenSesion(): Storage | null {
+  try {
+    return typeof window === 'undefined' ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+function almacenPersistente(): Storage | null {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function leerSesion(clave: string): string | null {
+  const enSesion = almacenSesion()?.getItem(clave) ?? null;
+  if (enSesion !== null) return enSesion;
+  return almacenPersistente()?.getItem(clave) ?? null;
+}
+
+function guardarSesion(clave: string, valor: string, persistente = false): void {
+  if (persistente) {
+    almacenPersistente()?.setItem(clave, valor);
+    almacenSesion()?.removeItem(clave);
+    return;
+  }
+  almacenSesion()?.setItem(clave, valor);
+  almacenPersistente()?.removeItem(clave);
+}
+
+function borrarSesion(clave: string): void {
+  almacenSesion()?.removeItem(clave);
+  almacenPersistente()?.removeItem(clave);
+}
+
 export function getAccessToken(): string | null {
-  return localStorage.getItem('hydra_token');
+  return leerSesion('hydra_token');
 }
 
 export function getRefreshToken(): string | null {
-  return localStorage.getItem('hydra_refresh');
+  return leerSesion('hydra_refresh');
 }
 
-export function setTokens(accessToken: string, refreshToken: string): void {
-  localStorage.setItem('hydra_token', accessToken);
-  localStorage.setItem('hydra_refresh', refreshToken);
+export function setTokens(accessToken: string, refreshToken: string, persistente = false): void {
+  guardarSesion('hydra_token', accessToken, persistente);
+  guardarSesion('hydra_refresh', refreshToken, persistente);
 }
 
 export function clearTokens(): void {
-  localStorage.removeItem('hydra_token');
-  localStorage.removeItem('hydra_refresh');
-  localStorage.removeItem('hydraUser');
-  localStorage.removeItem('hydra_sesion');
-  localStorage.removeItem('hydra_farmacia');
+  for (const clave of CLAVES_SESION) borrarSesion(clave);
+  borrarSesion(CLAVE_ULTIMA_ACTIVIDAD);
+}
+
+function haySesionActiva(): boolean {
+  return !!(getAccessToken() || leerSesion('hydraUser') || leerSesion('hydra_sesion') || leerSesion('hydra_farmacia'));
+}
+
+function esSesionPortal(): boolean {
+  return almacenSesion()?.getItem('hydra_sesion') !== null
+    || almacenPersistente()?.getItem('hydra_sesion') !== null;
+}
+
+function registrarActividad(): void {
+  if (!haySesionActiva() || esSesionPortal()) return;
+  const ahora = Date.now();
+  if (ahora - ultimoRegistroActividad < THROTTLE_ACTIVIDAD_MS) return;
+  ultimoRegistroActividad = ahora;
+  guardarSesion(CLAVE_ULTIMA_ACTIVIDAD, String(ahora));
+}
+
+function verificarInactividad(): void {
+  if (esSesionPortal()) return;
+  const ultimo = Number(leerSesion(CLAVE_ULTIMA_ACTIVIDAD) || 0);
+  if (!ultimo || !haySesionActiva()) return;
+  if (Date.now() - ultimo >= INACTIVIDAD_MS) logout();
+}
+
+/**
+ * Cierra la sesión automáticamente si pasaron 2 horas sin actividad.
+ * Aplica solo al personal (médico, admin, autorizador, cuidador, farmacia),
+ * cuyas sesiones viven en sessionStorage y se pierden al cerrar la pestaña.
+ * Las sesiones de paciente y familiar viven en localStorage y se mantienen
+ * hasta que el usuario cierre sesión (sin expiración por inactividad).
+ */
+export function iniciarGuardiaSesion(): void {
+  if (typeof window === 'undefined' || !haySesionActiva()) return;
+  if (esSesionPortal()) return;
+
+  const ahora = Date.now();
+  const ultima = Number(leerSesion(CLAVE_ULTIMA_ACTIVIDAD) || 0);
+  if (ultima > 0 && ahora - ultima >= INACTIVIDAD_MS) {
+    logout();
+    return;
+  }
+  ultimoRegistroActividad = ahora;
+  guardarSesion(CLAVE_ULTIMA_ACTIVIDAD, String(ahora));
+
+  if (guardiaIniciada) return;
+  guardiaIniciada = true;
+
+  const eventos: Array<keyof WindowEventMap> = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+  for (const evento of eventos) {
+    window.addEventListener(evento, registrarActividad, { passive: true });
+  }
+  window.setInterval(verificarInactividad, INTERVALO_VERIFICACION_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') verificarInactividad();
+  });
 }
 
 export function getAuthHeaders(): Record<string, string> {
@@ -86,7 +186,7 @@ export function getAuthHeaders(): Record<string, string> {
 
 export function getCurrentRole(): string | null {
   try {
-    const raw = localStorage.getItem('hydraUser');
+    const raw = leerSesion('hydraUser');
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return typeof parsed?.role === 'string' ? parsed.role : null;
@@ -194,10 +294,10 @@ export async function loginStaff(
     role,
   };
 
-  localStorage.setItem('hydraUser', JSON.stringify(user));
+  guardarSesion('hydraUser', JSON.stringify(user));
   if (!tokens) {
-    localStorage.removeItem('hydra_token');
-    localStorage.removeItem('hydra_refresh');
+    borrarSesion('hydra_token');
+    borrarSesion('hydra_refresh');
   }
   return { role, user };
 }
@@ -213,7 +313,7 @@ async function loginPacienteJwt(run: string, password: string): Promise<AuthToke
     throw new Error(err.error || 'Login paciente fallo');
   }
   const data: AuthTokens = await res.json();
-  setTokens(data.accessToken, data.refreshToken);
+  setTokens(data.accessToken, data.refreshToken, true);
   return data;
 }
 
@@ -265,10 +365,10 @@ export async function loginPaciente(run: string, password: string): Promise<Paci
 
   const display = await obtenerPacienteLegible(paciente);
   const sesion: PacienteSesion = { tipo: 'paciente', dbId: paciente.runP ?? '', display };
-  localStorage.setItem('hydra_sesion', JSON.stringify(sesion));
+  guardarSesion('hydra_sesion', JSON.stringify(sesion), true);
   if (!jwt) {
-    localStorage.removeItem('hydra_token');
-    localStorage.removeItem('hydra_refresh');
+    borrarSesion('hydra_token');
+    borrarSesion('hydra_refresh');
   }
   return sesion;
 }
@@ -284,7 +384,7 @@ async function loginFamiliarJwt(run: string, password: string): Promise<AuthToke
     throw new Error(err.error || 'Login familiar fallo');
   }
   const data: AuthTokens = await res.json();
-  setTokens(data.accessToken, data.refreshToken);
+  setTokens(data.accessToken, data.refreshToken, true);
   return data;
 }
 
@@ -353,10 +453,10 @@ export async function loginFamiliar(run: string, password: string): Promise<Fami
     display,
     pacientes: pacientesLegibles,
   };
-  localStorage.setItem('hydra_sesion', JSON.stringify(sesion));
+  guardarSesion('hydra_sesion', JSON.stringify(sesion), true);
   if (!jwt) {
-    localStorage.removeItem('hydra_token');
-    localStorage.removeItem('hydra_refresh');
+    borrarSesion('hydra_token');
+    borrarSesion('hydra_refresh');
   }
   return sesion;
 }
@@ -388,8 +488,8 @@ export async function loginFarmacia(email: string, password: string): Promise<Fa
     correo: email.trim(),
     farmaciasIdFarmacias: encontrado.farmaciasIdFarmacias ?? null,
   };
-  localStorage.setItem('hydra_farmacia', JSON.stringify(sesion));
-  localStorage.setItem(
+  guardarSesion('hydra_farmacia', JSON.stringify(sesion));
+  guardarSesion(
     'hydraUser',
     JSON.stringify({
       nombre: sesion.nombre,
@@ -404,7 +504,7 @@ export async function loginFarmacia(email: string, password: string): Promise<Fa
 
 export function getSesionPortal(): PortalSesion | null {
   try {
-    const raw = localStorage.getItem('hydra_sesion');
+    const raw = leerSesion('hydra_sesion');
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (data?.tipo === 'paciente' && data.dbId) return data as PacienteSesion;
@@ -417,7 +517,7 @@ export function getSesionPortal(): PortalSesion | null {
 
 export function getFarmaciaSesion(): FarmaciaSesion | null {
   try {
-    const raw = localStorage.getItem('hydra_farmacia');
+    const raw = leerSesion('hydra_farmacia');
     if (!raw) return null;
     const data = JSON.parse(raw);
     return data?.tipo === 'farmacia' ? (data as FarmaciaSesion) : null;
@@ -430,7 +530,7 @@ export function actualizarSesionPortal(parcial: Partial<PortalSesion>): PortalSe
   const actual = getSesionPortal();
   if (!actual) return null;
   const actualizada = { ...actual, ...parcial } as PortalSesion;
-  localStorage.setItem('hydra_sesion', JSON.stringify(actualizada));
+  guardarSesion('hydra_sesion', JSON.stringify(actualizada), true);
   return actualizada;
 }
 
@@ -472,6 +572,7 @@ export function requireRol(...roles: string[]): string | null {
     window.location.href = rutaInicial();
     return null;
   }
+  iniciarGuardiaSesion();
   return role;
 }
 
@@ -481,6 +582,7 @@ export function requirePaciente(): PacienteSesion | null {
     window.location.href = '/login/';
     return null;
   }
+  iniciarGuardiaSesion();
   return sesion;
 }
 
@@ -490,6 +592,7 @@ export function requireFamiliar(): FamiliarSesion | null {
     window.location.href = '/login/';
     return null;
   }
+  iniciarGuardiaSesion();
   return sesion;
 }
 
@@ -499,6 +602,7 @@ export function requireFarmacia(): FarmaciaSesion | null {
     window.location.href = '/login/';
     return null;
   }
+  iniciarGuardiaSesion();
   return sesion;
 }
 
@@ -524,7 +628,9 @@ export async function refresh(): Promise<boolean> {
     }
 
     const data = await res.json();
-    setTokens(data.accessToken, data.refreshToken);
+    const persistente = almacenPersistente()?.getItem('hydra_sesion') !== null
+      || almacenPersistente()?.getItem('hydra_refresh') !== null;
+    setTokens(data.accessToken, data.refreshToken, persistente);
     return true;
   } catch {
     return false;

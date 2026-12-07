@@ -1,5 +1,5 @@
 import { cambiarEstadoReceta, getRecetaPorToken, type RecetaEmitida } from '../../Services/api';
-import { getCurrentRole, getFarmaciaSesion, getSesionPortal, safeNextPath } from '../../Services/auth';
+import { getCurrentRole, getFarmaciaSesion, getSesionPortal, iniciarGuardiaSesion, rutaInicial, safeNextPath } from '../../Services/auth';
 
 type EstadoAccion = 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO';
 
@@ -45,6 +45,7 @@ export function initRecetaViewer(): void {
       window.location.href = `/login/?next=${encodeURIComponent(next)}`;
       return;
     }
+    iniciarGuardiaSesion();
 
     if (!token) {
       mostrarError('Falta el código de la receta en el enlace.');
@@ -241,13 +242,7 @@ export function initRecetaViewer(): void {
     ocultarMsgAccion();
     try {
       await cambiarEstadoReceta(receta.id, estado, motivo, autorizador);
-      mostrarMsgAccion(
-        estado === 'ENTREGADO' ? 'Receta marcada como entregada.' :
-        estado === 'ENTREGADO_INCOMPLETO' ? 'Receta marcada como entregada incompleta.' :
-        'Receta rechazada. El QR fue bloqueado.',
-        estado === 'RECHAZADO' ? 'warning' : 'success'
-      );
-      await cargar(receta.token);
+      window.location.href = rutaInicial();
     } catch (error) {
       console.error(error);
       mostrarMsgAccion(error instanceof Error ? error.message : 'No se pudo actualizar la receta.', 'error');

@@ -7,6 +7,7 @@ import {
   type Empleado,
 } from '../../Services/api';
 import { desencriptarSeguro, getUsuarioSesion, normalizarRut } from '../../Services/crypto';
+import { iniciarGuardiaSesion } from '../../Services/auth';
 
 interface PacienteProtesis {
   rut: string;
@@ -20,6 +21,7 @@ let enviandoProtesis = false;
 
 export function initProtesis(): void {
   document.addEventListener('DOMContentLoaded', async () => {
+    iniciarGuardiaSesion();
     const usuario = getUsuarioSesion();
     const el = document.getElementById('doc-name-sidebar');
     if (el && usuario) el.innerText = `Dr. ${usuario.nombre} ${usuario.apellidoPaterno}`;

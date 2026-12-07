@@ -1,4 +1,4 @@
-import { requireFarmacia, type FarmaciaSesion } from '../../Services/auth';
+import { requireFarmacia, rutaInicial, type FarmaciaSesion } from '../../Services/auth';
 import { cambiarEstadoReceta, getRecetas, type RecetaEmitida } from '../../Services/api';
 import { WEB_BASE_URL } from '../../Services/config';
 
@@ -270,14 +270,7 @@ export function initFarmacia(): void {
     ocultarAlerta();
     try {
       await cambiarEstadoReceta(id, estado, motivo, autorizador);
-      const mensaje =
-        estado === 'ENTREGADO'
-          ? 'Receta marcada como entregada.'
-          : estado === 'ENTREGADO_INCOMPLETO'
-            ? 'Receta marcada como entregada incompleta.'
-            : 'Receta rechazada. El QR fue bloqueado.';
-      mostrarAlerta(mensaje, estado === 'RECHAZADO' ? 'warning' : 'success');
-      await cargarRecetas();
+      window.location.href = rutaInicial();
     } catch (error) {
       console.error(error);
       mostrarAlerta(error instanceof Error ? error.message : 'No se pudo actualizar la receta.', 'error');

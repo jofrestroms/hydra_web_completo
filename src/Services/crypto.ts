@@ -4,7 +4,7 @@ import type { Familiar, Paciente } from './api';
 const CRIPTO_URL = `${SECURITY_URL}/user/cripto`;
 
 function authHeader(): Record<string, string> {
-  const token = localStorage.getItem('hydra_token');
+  const token = sessionStorage.getItem('hydra_token') ?? localStorage.getItem('hydra_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -62,7 +62,7 @@ export interface UsuarioStorage {
 }
 
 export function getUsuarioSesion(): UsuarioStorage | null {
-  const data = localStorage.getItem('hydraUser');
+  const data = sessionStorage.getItem('hydraUser') ?? localStorage.getItem('hydraUser');
   return data ? JSON.parse(data) : null;
 }
 

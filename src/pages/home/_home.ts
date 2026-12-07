@@ -1,5 +1,5 @@
 import { desencriptarDato, desencriptarSeguro, getUsuarioSesion, normalizarRut } from '../../Services/crypto';
-import { getAuthHeaders } from '../../Services/auth';
+import { getAuthHeaders, iniciarGuardiaSesion } from '../../Services/auth';
 import { emitirReceta, getPacientes, getProtesisPaciente, getRecetas } from '../../Services/api';
 import type { EmitirRecetaResponse, RecetaEmitida } from '../../Services/api';
 import { WEB_BASE_URL } from '../../Services/config';
@@ -9,6 +9,7 @@ export function initHome(): void {
   let listaRecetaActual: Array<{ medicamento: string; dosis: string }> = [];
 
   document.addEventListener('DOMContentLoaded', () => {
+    iniciarGuardiaSesion();
     cargarDatosMedico();
     cargarPacientes();
 
